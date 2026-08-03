@@ -18,6 +18,7 @@
             --naranja: #ff9800;
             --morado: #9c27b0;
             --amarillo: #ffeb3b;
+            --amarillo-oscuro: #f9a825;
             --verde-finanzas: #2E7D32; /* Color adicional para contabilidad */
         }
 
@@ -307,14 +308,14 @@
         .buttons {
             display: flex;
             flex-direction: column;
-            gap: 25px;
+            gap: 22px;
         }
 
         .btn {
             text-decoration: none;
-            padding: 25px 30px;
+            padding: 22px 28px;
             border-radius: 20px;
-            font-size: 1.3rem;
+            font-size: 1.25rem;
             font-weight: 700;
             transition: all 0.4s ease;
             display: flex;
@@ -370,6 +371,16 @@
         .btn-contabilidad-finanzas:hover {
             transform: translateY(-8px) scale(1.03);
             box-shadow: 0 20px 40px rgba(46, 125, 50, 0.5);
+        }
+
+        .btn-abono-campamento {
+            background: linear-gradient(135deg, var(--amarillo-oscuro), var(--amarillo));
+            color: var(--negro);
+        }
+
+        .btn-abono-campamento:hover {
+            transform: translateY(-8px) scale(1.03);
+            box-shadow: 0 20px 40px rgba(249, 168, 37, 0.5);
         }
 
         .btn-cumpleanos {
@@ -468,8 +479,9 @@
         .buttons .btn:nth-child(1) { animation-delay: 1.2s; }
         .buttons .btn:nth-child(2) { animation-delay: 1.4s; }
         .buttons .btn:nth-child(3) { animation-delay: 1.6s; }
-        .buttons .btn:nth-child(4) { animation-delay: 1.8s; } /* Nuevo botón */
-        footer { animation-delay: 2s; }
+        .buttons .btn:nth-child(4) { animation-delay: 1.8s; }
+        .buttons .btn:nth-child(5) { animation-delay: 2s; }
+        footer { animation-delay: 2.2s; }
 
         /* Responsive */
         @media (max-width: 1024px) {
@@ -512,8 +524,8 @@
             }
             
             .btn {
-                padding: 22px 25px;
-                font-size: 1.2rem;
+                padding: 20px 22px;
+                font-size: 1.15rem;
             }
             
             .stats {
@@ -546,8 +558,8 @@
             }
             
             .btn {
-                font-size: 1.1rem;
-                padding: 20px;
+                font-size: 1.05rem;
+                padding: 18px;
                 flex-direction: column;
                 gap: 10px;
                 text-align: center;
@@ -636,6 +648,11 @@
                         <span>Contabilidad y Finanzas</span>
                     </a>
 
+                    <a href="abonocampamento.html" class="btn btn-abono-campamento">
+                        <i class="fas fa-money-bill-wave"></i>
+                        <span>Abono Campamento</span>
+                    </a>
+
                     <a href="cumpleaños.html" class="btn btn-cumpleanos">
                         <i class="fas fa-gift"></i>
                         <span>Cumpleaños de Jóvenes</span>
@@ -673,7 +690,7 @@
                 particle.style.height = `${size}px`;
                 
                 // Color aleatorio
-                const colors = ['#4da3ff', '#ff9800', '#9c27b0', '#4CAF50', '#2E7D32'];
+                const colors = ['#4da3ff', '#ff9800', '#9c27b0', '#4CAF50', '#2E7D32', '#f9a825'];
                 const color = colors[Math.floor(Math.random() * colors.length)];
                 particle.style.background = color;
                 
