@@ -4,717 +4,118 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Abono Campamento 2026</title>
+    <link rel="icon" type="image/png" href="assets/img/logo-icon.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Firebase SDK -->
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-    <style>
-        :root {
-            --primary-color: #2E8B57;
-            --secondary-color: #3CB371;
-            --accent-color: #90EE90;
-            --light-color: #F4F7F5;
-            --dark-color: #2C3E50;
-            --danger-color: #E74C3C;
-            --success-color: #27AE60;
-            --warning-color: #F39C12;
-            --info-color: #3498DB;
-            --border-radius: 12px;
-            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            --transition: all 0.25s ease;
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            min-height: 100vh;
-            background: linear-gradient(160deg, #eaf6ef, var(--light-color) 45%);
-            color: var(--dark-color);
-        }
-
-        .container {
-            max-width: 640px;
-            margin: 0 auto;
-            padding: 24px 20px 60px;
-        }
-
-        /* Header */
-        header {
-            display: flex;
-            align-items: center;
-            gap: 14px;
-            margin-bottom: 24px;
-        }
-
-        .back-btn {
-            width: 44px;
-            height: 44px;
-            border-radius: 50%;
-            background: white;
-            color: var(--primary-color);
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            box-shadow: var(--shadow);
-            text-decoration: none;
-            font-size: 18px;
-            flex-shrink: 0;
-            transition: var(--transition);
-        }
-
-        .back-btn:hover {
-            background: var(--primary-color);
-            color: white;
-            transform: translateY(-2px);
-        }
-
-        .header-title h1 {
-            font-size: 22px;
-            color: var(--primary-color);
-        }
-
-        .header-title p {
-            font-size: 13px;
-            color: #5f7a6f;
-        }
-
-        /* Buscador */
-        .search-card {
-            background: white;
-            border-radius: var(--border-radius);
-            box-shadow: var(--shadow);
-            padding: 18px;
-            margin-bottom: 18px;
-        }
-
-        .search-box {
-            position: relative;
-        }
-
-        .search-box i {
-            position: absolute;
-            left: 16px;
-            top: 50%;
-            transform: translateY(-50%);
-            color: var(--secondary-color);
-        }
-
-        .search-box input {
-            width: 100%;
-            padding: 14px 16px 14px 44px;
-            border: 2px solid #e3ede7;
-            border-radius: var(--border-radius);
-            font-size: 16px;
-            background: var(--light-color);
-            transition: var(--transition);
-        }
-
-        .search-box input:focus {
-            outline: none;
-            border-color: var(--primary-color);
-            background: white;
-        }
-
-        .search-hint {
-            font-size: 13px;
-            color: #8a9a93;
-            margin-top: 10px;
-            display: flex;
-            align-items: center;
-            gap: 6px;
-        }
-
-        /* Lista de resultados */
-        .results-list {
-            list-style: none;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-        }
-
-        .result-item {
-            background: white;
-            border-radius: var(--border-radius);
-            box-shadow: var(--shadow);
-            padding: 14px 16px;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 12px;
-            cursor: pointer;
-            transition: var(--transition);
-            border: 2px solid transparent;
-        }
-
-        .result-item:hover {
-            border-color: var(--secondary-color);
-            transform: translateY(-2px);
-        }
-
-        .result-info h3 {
-            font-size: 16px;
-            color: var(--dark-color);
-            margin-bottom: 3px;
-        }
-
-        .result-info p {
-            font-size: 13px;
-            color: #8a9a93;
-        }
-
-        .result-badge {
-            font-size: 12px;
-            font-weight: 700;
-            padding: 5px 10px;
-            border-radius: 20px;
-            white-space: nowrap;
-        }
-
-        .badge-pending { background: rgba(243, 156, 18, 0.15); color: var(--warning-color); }
-        .badge-partial { background: rgba(52, 152, 219, 0.15); color: var(--info-color); }
-        .badge-completed { background: rgba(39, 174, 96, 0.15); color: var(--success-color); }
-        .badge-cancelled { background: rgba(231, 76, 60, 0.15); color: var(--danger-color); }
-
-        .empty-state {
-            text-align: center;
-            padding: 30px 10px;
-            color: #8a9a93;
-        }
-
-        .empty-state i {
-            font-size: 32px;
-            margin-bottom: 10px;
-            color: #c3d3cc;
-        }
-
-        /* Tarjeta de detalle */
-        .detail-card {
-            background: white;
-            border-radius: var(--border-radius);
-            box-shadow: var(--shadow);
-            padding: 24px;
-            display: none;
-        }
-
-        .detail-card.active {
-            display: block;
-            animation: fadeIn 0.3s ease;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        .detail-top {
-            display: flex;
-            justify-content: space-between;
-            align-items: flex-start;
-            margin-bottom: 6px;
-            gap: 10px;
-        }
-
-        .detail-name {
-            font-size: 20px;
-            font-weight: 700;
-            color: var(--dark-color);
-        }
-
-        .detail-sub {
-            font-size: 14px;
-            color: #8a9a93;
-            margin-bottom: 18px;
-        }
-
-        .change-person {
-            font-size: 13px;
-            color: var(--primary-color);
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-            padding: 0;
-        }
-
-        .change-person:hover {
-            text-decoration: underline;
-        }
-
-        .amounts-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 12px;
-            margin-bottom: 20px;
-        }
-
-        .amount-box {
-            background: var(--light-color);
-            border-radius: var(--border-radius);
-            padding: 16px;
-            text-align: center;
-        }
-
-        .amount-box.full {
-            grid-column: 1 / -1;
-        }
-
-        .amount-label {
-            font-size: 12px;
-            color: #8a9a93;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 6px;
-        }
-
-        .amount-value {
-            font-size: 24px;
-            font-weight: 800;
-        }
-
-        .amount-value.paid { color: var(--success-color); }
-        .amount-value.missing { color: var(--warning-color); }
-        .amount-value.total { color: var(--dark-color); font-size: 18px; }
-
-        .progress-bar {
-            width: 100%;
-            height: 10px;
-            background: #e3ede7;
-            border-radius: 10px;
-            overflow: hidden;
-            margin-bottom: 20px;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background: linear-gradient(90deg, var(--secondary-color), var(--primary-color));
-            border-radius: 10px;
-            transition: width 0.4s ease;
-        }
-
-        .add-payment-section {
-            border-top: 2px dashed #e3ede7;
-            padding-top: 20px;
-        }
-
-        .add-payment-section h4 {
-            font-size: 15px;
-            color: var(--dark-color);
-            margin-bottom: 12px;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .add-payment-section h4 i {
-            color: var(--primary-color);
-        }
-
-        .add-payment-row {
-            display: flex;
-            gap: 10px;
-        }
-
-        .add-payment-row input {
-            flex: 1;
-            padding: 14px 16px;
-            border: 2px solid #e3ede7;
-            border-radius: var(--border-radius);
-            font-size: 16px;
-        }
-
-        .add-payment-row input:focus {
-            outline: none;
-            border-color: var(--primary-color);
-        }
-
-        .btn-add {
-            background: var(--primary-color);
-            color: white;
-            border: none;
-            border-radius: var(--border-radius);
-            padding: 0 22px;
-            font-weight: 700;
-            font-size: 15px;
-            cursor: pointer;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            transition: var(--transition);
-            white-space: nowrap;
-        }
-
-        .btn-add:hover {
-            background: var(--secondary-color);
-            transform: translateY(-2px);
-        }
-
-        .btn-add:disabled {
-            background: #c3d3cc;
-            cursor: not-allowed;
-            transform: none;
-        }
-
-        .completed-note {
-            background: rgba(39, 174, 96, 0.1);
-            color: var(--success-color);
-            border-radius: var(--border-radius);
-            padding: 14px;
-            text-align: center;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        /* Notificación */
-        .notification {
-            position: fixed;
-            top: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            padding: 14px 22px;
-            border-radius: var(--border-radius);
-            color: white;
-            font-weight: 600;
-            z-index: 1000;
-            box-shadow: var(--shadow);
-            max-width: 90%;
-            text-align: center;
-        }
-
-        @keyframes slideDown {
-            from { transform: translate(-50%, -30px); opacity: 0; }
-            to { transform: translate(-50%, 0); opacity: 1; }
-        }
-
-        @media (max-width: 480px) {
-            .amounts-grid {
-                grid-template-columns: 1fr;
-            }
-            .add-payment-row {
-                flex-direction: column;
-            }
-            .btn-add {
-                padding: 14px;
-                justify-content: center;
-            }
-        }
-    </style>
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/campamento.css">
 </head>
 <body>
-    <div class="container">
-        <header>
-            <a href="index.html" class="back-btn"><i class="fas fa-arrow-left"></i></a>
-            <div class="header-title">
-                <h1>Abono Campamento</h1>
-                <p>Busca a la persona y registra su abono</p>
-            </div>
-        </header>
+    <header id="appHeader"></header>
 
-        <div class="search-card">
-            <div class="search-box">
-                <i class="fas fa-search"></i>
-                <input type="text" id="searchInput" placeholder="Nombre o número de cédula...">
-            </div>
-            <div class="search-hint" id="searchHint">
-                <i class="fas fa-circle-info"></i>
-                <span>Escribe al menos 2 caracteres para buscar</span>
-            </div>
-        </div>
+    <main class="page">
+        <div class="container">
+            <div id="yearBanner"></div>
 
-        <ul class="results-list" id="resultsList"></ul>
-
-        <div class="detail-card" id="detailCard">
-            <div class="detail-top">
-                <div>
-                    <div class="detail-name" id="detailName"></div>
-                    <div class="detail-sub" id="detailSub"></div>
-                </div>
-                <button class="change-person" id="changePersonBtn">
-                    <i class="fas fa-arrow-left"></i> Cambiar
-                </button>
-            </div>
-
-            <div class="progress-bar">
-                <div class="progress-fill" id="progressFill"></div>
-            </div>
-
-            <div class="amounts-grid">
-                <div class="amount-box">
-                    <div class="amount-label">Ya abonó</div>
-                    <div class="amount-value paid" id="amountPaid">$0</div>
-                </div>
-                <div class="amount-box">
-                    <div class="amount-label">Le falta</div>
-                    <div class="amount-value missing" id="amountMissing">$0</div>
-                </div>
-                <div class="amount-box full">
-                    <div class="amount-label">Monto total del campamento</div>
-                    <div class="amount-value total" id="amountTotal">$0</div>
-                </div>
-            </div>
-
-            <div id="paymentFormWrapper" class="add-payment-section">
-                <h4><i class="fas fa-hand-holding-dollar"></i> Añadir abono</h4>
-                <div class="add-payment-row">
-                    <input type="number" id="newAbonoInput" placeholder="Monto a abonar" min="1">
-                    <button class="btn-add" id="addAbonoBtn">
-                        <i class="fas fa-plus"></i> Añadir
-                    </button>
-                </div>
-            </div>
-
-            <div class="completed-note" id="completedNote" style="display:none;">
-                <i class="fas fa-circle-check"></i> Ya completó el pago total
-            </div>
-        </div>
-    </div>
-
-    <script>
-        // Firebase Configuration (misma base de datos del sistema de abonos)
-        const firebaseConfig = {
-            apiKey: "AIzaSyBSSpvqqpfulrPg9mWV7pyxE201wSYbSNc",
-            authDomain: "base-campamento.firebaseapp.com",
-            databaseURL: "https://base-campamento-default-rtdb.firebaseio.com",
-            projectId: "base-campamento",
-            storageBucket: "base-campamento.firebasestorage.app",
-            messagingSenderId: "464178200328",
-            appId: "1:464178200328:web:28b95d32f9e9b9b76736bd",
-            measurementId: "G-9LY1F568E1"
-        };
-
-        firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
-
-        let payments = [];
-        let selectedId = null;
-
-        const searchInput = document.getElementById('searchInput');
-        const resultsList = document.getElementById('resultsList');
-        const searchHint = document.getElementById('searchHint');
-        const detailCard = document.getElementById('detailCard');
-        const changePersonBtn = document.getElementById('changePersonBtn');
-        const addAbonoBtn = document.getElementById('addAbonoBtn');
-        const newAbonoInput = document.getElementById('newAbonoInput');
-
-        // Escuchar cambios en tiempo real
-        database.ref("payments").on("value", snapshot => {
-            const data = snapshot.val();
-            payments = data ? Object.values(data) : [];
-
-            // Si hay una persona seleccionada, refrescar su tarjeta con los datos nuevos
-            if (selectedId) {
-                const updated = payments.find(p => p.id === selectedId);
-                if (updated) {
-                    renderDetail(updated);
-                } else {
-                    // Ya no existe (fue eliminado)
-                    selectedId = null;
-                    detailCard.classList.remove('active');
-                }
-            } else {
-                renderResults(searchInput.value);
-            }
-        });
-
-        searchInput.addEventListener('input', () => {
-            renderResults(searchInput.value);
-        });
-
-        function renderResults(term) {
-            const query = term.trim().toLowerCase();
-            resultsList.innerHTML = '';
-
-            if (query.length < 2) {
-                searchHint.style.display = 'flex';
-                return;
-            }
-            searchHint.style.display = 'none';
-
-            const matches = payments.filter(p => {
-                const name = (p.fullName || '').toLowerCase();
-                const doc = (p.idNumber || '').toLowerCase();
-                return name.includes(query) || doc.includes(query);
-            }).sort((a, b) => (a.fullName || '').localeCompare(b.fullName || ''));
-
-            if (matches.length === 0) {
-                resultsList.innerHTML = `
-                    <div class="empty-state">
-                        <i class="fas fa-user-slash"></i>
-                        <p>No se encontró ninguna persona con "${escapeHtml(term)}"</p>
-                    </div>`;
-                return;
-            }
-
-            matches.forEach(p => {
-                const li = document.createElement('li');
-                li.className = 'result-item';
-                li.innerHTML = `
-                    <div class="result-info">
-                        <h3>${escapeHtml(p.fullName || 'Sin nombre')}</h3>
-                        <p>Doc: ${escapeHtml(p.idNumber || '-')}</p>
+            <section class="page-hero">
+                <div class="page-hero__title">
+                    <div class="page-hero__icon"><i class="fas fa-hand-holding-dollar"></i></div>
+                    <div>
+                        <h1>Abono al Campamento <span class="year-tag" data-year>2026</span></h1>
+                        <p>Busca a la persona, registra su abono e imprime el recibo.</p>
                     </div>
-                    <div class="result-badge ${badgeClass(p.status)}">${statusText(p.status)}</div>
-                `;
-                li.addEventListener('click', () => selectPerson(p.id));
-                resultsList.appendChild(li);
-            });
-        }
+                </div>
+                <div class="page-hero__actions">
+                    <a class="btn btn--ghost" href="contabilidad.html"><i class="fas fa-user-plus"></i> Nueva inscripción</a>
+                    <a class="btn btn--ghost" href="contabilidad.html#contabilidad"><i class="fas fa-chart-line"></i> Contabilidad</a>
+                </div>
+            </section>
 
-        function selectPerson(id) {
-            selectedId = id;
-            const person = payments.find(p => p.id === id);
-            if (!person) return;
+            <div class="abono-layout">
+                <!-- Búsqueda -->
+                <section class="card">
+                    <div class="search-big">
+                        <i class="fas fa-search"></i>
+                        <input type="search" id="searchInput" placeholder="Nombre o número de documento…" autocomplete="off" autofocus>
+                    </div>
+                    <div class="search-hint" id="searchHint"><i class="fas fa-circle-info"></i><span>Escribe al menos 2 letras o números para buscar.</span></div>
+                    <ul class="results-list" id="resultsList">
+                        <li class="loading"><span class="spinner"></span> Cargando inscritos…</li>
+                    </ul>
+                </section>
 
-            resultsList.innerHTML = '';
-            searchHint.style.display = 'none';
-            renderDetail(person);
-        }
+                <!-- Detalle -->
+                <section class="card" id="detailCard">
+                    <div class="empty" id="detailEmpty">
+                        <i class="fas fa-hand-pointer"></i>
+                        <h3>Selecciona una persona</h3>
+                        <p>Busca por nombre o documento y elige a quien vas a registrarle el abono.</p>
+                    </div>
 
-        function renderDetail(person) {
-            const paid = person.amount || 0;
-            const total = person.totalAmount || 0;
-            const missing = Math.max(total - paid, 0);
-            const percent = total > 0 ? Math.min((paid / total) * 100, 100) : 0;
+                    <div id="detailBody" hidden>
+                        <div class="person-head">
+                            <div class="avatar" id="detailAvatar">?</div>
+                            <div style="flex:1;min-width:0">
+                                <h2 id="detailName"></h2>
+                                <p id="detailSub"></p>
+                            </div>
+                            <span class="badge" id="detailStatus"></span>
+                            <button class="btn btn--sm btn--ghost" id="changePersonBtn" type="button"><i class="fas fa-arrow-left"></i> Cambiar</button>
+                        </div>
 
-            document.getElementById('detailName').textContent = person.fullName || 'Sin nombre';
-            document.getElementById('detailSub').textContent = `Doc: ${person.idNumber || '-'} · ${person.location || 'Sin lugar'}`;
-            document.getElementById('amountPaid').textContent = `$${formatCurrency(paid)}`;
-            document.getElementById('amountMissing').textContent = `$${formatCurrency(missing)}`;
-            document.getElementById('amountTotal').textContent = `$${formatCurrency(total)}`;
-            document.getElementById('progressFill').style.width = `${percent}%`;
+                        <div class="amounts">
+                            <div class="amount-box amount-box--paid"><small>Ya abonó</small><b id="amountPaid">$ 0</b></div>
+                            <div class="amount-box amount-box--missing"><small>Le falta</small><b id="amountMissing">$ 0</b></div>
+                            <div class="amount-box amount-box--total"><small>Valor del campamento</small><b id="amountTotal">$ 0</b></div>
+                        </div>
+                        <div class="progress"><div class="progress__bar" id="progressFill" style="width:0%"></div></div>
+                        <p class="cell-sub" style="margin-top:6px" id="progressText"></p>
 
-            const paymentWrapper = document.getElementById('paymentFormWrapper');
-            const completedNote = document.getElementById('completedNote');
+                        <form class="add-abono" id="paymentFormWrapper" novalidate>
+                            <h4><i class="fas fa-circle-plus"></i> Añadir abono</h4>
+                            <div class="form-grid form-grid--3">
+                                <div class="field">
+                                    <label for="newAbonoInput">Monto a abonar <span class="req">*</span></label>
+                                    <div class="input-prefix"><span>$</span><input type="number" id="newAbonoInput" min="1" step="1000" placeholder="0" inputmode="numeric"></div>
+                                </div>
+                                <div class="field">
+                                    <label for="abonoMethod">Método de pago</label>
+                                    <select id="abonoMethod">
+                                        <option value="EFECTIVO">Efectivo</option>
+                                        <option value="TRANSFERENCIA BANCARIA">Transferencia bancaria</option>
+                                        <option value="NEQUI">Nequi</option>
+                                        <option value="DAVIPLATA">Daviplata</option>
+                                    </select>
+                                </div>
+                                <div class="field">
+                                    <label for="abonoDate">Fecha</label>
+                                    <input type="date" id="abonoDate">
+                                </div>
+                            </div>
+                            <div class="quick-amounts" id="quickAmounts"></div>
+                            <div class="form-actions" style="margin-top:14px">
+                                <button type="submit" class="btn btn--accent btn--lg" id="addAbonoBtn"><i class="fas fa-plus"></i> Registrar abono</button>
+                            </div>
+                        </form>
 
-            if (missing <= 0) {
-                paymentWrapper.style.display = 'none';
-                completedNote.style.display = 'flex';
-            } else {
-                paymentWrapper.style.display = 'block';
-                completedNote.style.display = 'none';
-            }
+                        <div class="completed-note" id="completedNote" hidden>
+                            <i class="fas fa-circle-check"></i> Ya completó el pago total del campamento.
+                        </div>
 
-            newAbonoInput.value = '';
-            detailCard.classList.add('active');
-        }
+                        <h3 class="card__title" style="margin:22px 0 12px"><i class="fas fa-clock-rotate-left"></i> Historial de abonos</h3>
+                        <div id="historyList"></div>
+                    </div>
+                </section>
+            </div>
+        </div>
+    </main>
 
-        changePersonBtn.addEventListener('click', () => {
-            selectedId = null;
-            detailCard.classList.remove('active');
-            searchInput.value = '';
-            searchInput.focus();
-            searchHint.style.display = 'flex';
-        });
+    <footer id="appFooter"></footer>
 
-        addAbonoBtn.addEventListener('click', () => {
-            if (!selectedId) return;
-            const person = payments.find(p => p.id === selectedId);
-            if (!person) return;
-
-            const addedAmount = parseFloat(newAbonoInput.value);
-
-            if (!addedAmount || addedAmount <= 0) {
-                showNotification('Ingresa un monto válido para abonar', 'warning');
-                return;
-            }
-
-            const currentPaid = person.amount || 0;
-            const total = person.totalAmount || 0;
-            const newPaid = currentPaid + addedAmount;
-
-            if (newPaid > total) {
-                showNotification(`Ese monto supera lo que falta ($${formatCurrency(total - currentPaid)})`, 'warning');
-                return;
-            }
-
-            let newStatus = 'partial';
-            if (newPaid <= 0) newStatus = 'pending';
-            else if (newPaid >= total) newStatus = 'completed';
-
-            addAbonoBtn.disabled = true;
-
-            database.ref("payments/" + selectedId).update({
-                amount: newPaid,
-                status: newStatus,
-                lastModified: new Date().toISOString()
-            }).then(() => {
-                showNotification(`Abono de $${formatCurrency(addedAmount)} añadido correctamente`, 'success');
-                addAbonoBtn.disabled = false;
-            }).catch(error => {
-                console.error(error);
-                showNotification('Error al guardar el abono', 'error');
-                addAbonoBtn.disabled = false;
-            });
-        });
-
-        newAbonoInput.addEventListener('keypress', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                addAbonoBtn.click();
-            }
-        });
-
-        function badgeClass(status) {
-            switch (status) {
-                case 'pending': return 'badge-pending';
-                case 'partial': return 'badge-partial';
-                case 'completed': return 'badge-completed';
-                case 'cancelled': return 'badge-cancelled';
-                default: return 'badge-pending';
-            }
-        }
-
-        function statusText(status) {
-            switch (status) {
-                case 'pending': return 'Pendiente';
-                case 'partial': return 'Abonado';
-                case 'completed': return 'Completo';
-                case 'cancelled': return 'Cancelado';
-                default: return 'Pendiente';
-            }
-        }
-
-        function formatCurrency(amount) {
-            return parseFloat(amount || 0).toLocaleString('es-ES', {
-                minimumFractionDigits: 0,
-                maximumFractionDigits: 0
-            });
-        }
-
-        function escapeHtml(text) {
-            const div = document.createElement('div');
-            div.textContent = text || '';
-            return div.innerHTML;
-        }
-
-        function showNotification(message, type = 'info') {
-            const notification = document.createElement('div');
-            notification.className = 'notification';
-            notification.style.backgroundColor =
-                type === 'success' ? 'var(--success-color)' :
-                type === 'warning' ? 'var(--warning-color)' :
-                type === 'error' ? 'var(--danger-color)' :
-                'var(--info-color)';
-            notification.style.animation = 'slideDown 0.3s ease';
-            notification.textContent = message;
-            document.body.appendChild(notification);
-
-            setTimeout(() => {
-                notification.style.transition = 'opacity 0.3s ease';
-                notification.style.opacity = '0';
-                setTimeout(() => notification.remove(), 300);
-            }, 2500);
-        }
-    </script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="assets/js/firebase-config.js"></script>
+    <script src="assets/js/core.js"></script>
+    <script src="assets/js/campamento-common.js"></script>
+    <script src="assets/js/abonos.js"></script>
 </body>
 </html>

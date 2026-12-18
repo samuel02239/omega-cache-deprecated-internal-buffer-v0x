@@ -3,656 +3,114 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Contabilidad y Finanzas - Fondo de Jóvenes</title>
+    <title>Contabilidad y Finanzas - Fondo de Jóvenes 2026</title>
+    <link rel="icon" type="image/png" href="assets/img/logo-icon.png">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    
-    <!-- Firebase -->
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
-    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
-    
-    <style>
-        :root {
-            --primary-color: #2E7D32;
-            --primary-dark: #1B5E20;
-            --primary-light: #4CAF50;
-            --secondary-color: #1976D2;
-            --accent-color: #FF9800;
-            --danger-color: #D32F2F;
-            --success-color: #388E3C;
-            --warning-color: #F57C00;
-            --text-dark: #333333;
-            --text-light: #666666;
-            --bg-light: #F5F5F5;
-            --bg-white: #FFFFFF;
-            --border-color: #E0E0E0;
-            --shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
-        }
-
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        body {
-            background-color: #f8f9fa;
-            color: var(--text-dark);
-            min-height: 100vh;
-        }
-
-        .container {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 20px;
-        }
-
-        /* Header */
-        .header {
-            background: linear-gradient(135deg, var(--primary-dark), var(--primary-color));
-            color: white;
-            padding: 20px 0;
-            box-shadow: var(--shadow);
-            margin-bottom: 30px;
-            border-radius: 0 0 15px 15px;
-        }
-
-        .header-content {
-            max-width: 1400px;
-            margin: 0 auto;
-            padding: 0 20px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .logo-section {
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-
-        .logo {
-            width: 60px;
-            height: 60px;
-            background-color: rgba(255, 255, 255, 0.2);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-        }
-
-        .header-title h1 {
-            font-size: 1.8rem;
-            margin-bottom: 5px;
-        }
-
-        .header-title p {
-            font-size: 0.9rem;
-            opacity: 0.9;
-        }
-
-        /* Dashboard */
-        .dashboard {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-
-        .stat-card {
-            background-color: var(--bg-white);
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: var(--shadow);
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            transition: transform 0.3s;
-        }
-
-        .stat-card:hover {
-            transform: translateY(-5px);
-        }
-
-        .stat-icon {
-            width: 60px;
-            height: 60px;
-            border-radius: 10px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 24px;
-            color: white;
-        }
-
-        .stat-icon.income {
-            background-color: var(--success-color);
-        }
-
-        .stat-icon.expense {
-            background-color: var(--danger-color);
-        }
-
-        .stat-icon.balance {
-            background-color: var(--secondary-color);
-        }
-
-        .stat-icon.offering {
-            background-color: var(--accent-color);
-        }
-
-        .stat-info h3 {
-            font-size: 1rem;
-            color: var(--text-light);
-            margin-bottom: 5px;
-        }
-
-        .stat-value {
-            font-size: 1.8rem;
-            font-weight: 700;
-        }
-
-        .stat-value.positive {
-            color: var(--success-color);
-        }
-
-        .stat-value.negative {
-            color: var(--danger-color);
-        }
-
-        /* Alertas */
-        .alerts {
-            margin-bottom: 30px;
-        }
-
-        .alert {
-            padding: 15px;
-            border-radius: 10px;
-            margin-bottom: 15px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-            box-shadow: var(--shadow);
-        }
-
-        .alert.warning {
-            background-color: #FFF3E0;
-            border-left: 5px solid var(--warning-color);
-        }
-
-        .alert.info {
-            background-color: #E3F2FD;
-            border-left: 5px solid var(--secondary-color);
-        }
-
-        .alert.success {
-            background-color: #E8F5E9;
-            border-left: 5px solid var(--success-color);
-        }
-
-        .alert-icon {
-            font-size: 24px;
-        }
-
-        .alert.warning .alert-icon {
-            color: var(--warning-color);
-        }
-
-        .alert.info .alert-icon {
-            color: var(--secondary-color);
-        }
-
-        .alert.success .alert-icon {
-            color: var(--success-color);
-        }
-
-        /* Contenido principal */
-        .main-content {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 30px;
-            margin-bottom: 30px;
-        }
-
-        @media (max-width: 1100px) {
-            .main-content {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .section {
-            background-color: var(--bg-white);
-            border-radius: 10px;
-            padding: 25px;
-            box-shadow: var(--shadow);
-        }
-
-        .section-title {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 20px;
-            padding-bottom: 15px;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        .section-title h2 {
-            font-size: 1.4rem;
-            color: var(--primary-dark);
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .btn {
-            padding: 8px 15px;
-            border: none;
-            border-radius: 5px;
-            cursor: pointer;
-            font-weight: 600;
-            transition: all 0.3s;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .btn-primary {
-            background-color: var(--primary-color);
-            color: white;
-        }
-
-        .btn-primary:hover {
-            background-color: var(--primary-dark);
-        }
-
-        .btn-secondary {
-            background-color: var(--secondary-color);
-            color: white;
-        }
-
-        .btn-secondary:hover {
-            background-color: #1565C0;
-        }
-
-        /* Formularios */
-        .form-group {
-            margin-bottom: 15px;
-        }
-
-        .form-row {
-            display: flex;
-            gap: 15px;
-        }
-
-        .form-row .form-group {
-            flex: 1;
-        }
-
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: 600;
-            color: var(--text-dark);
-        }
-
-        input, select, textarea {
-            width: 100%;
-            padding: 10px 15px;
-            border: 1px solid var(--border-color);
-            border-radius: 5px;
-            font-size: 1rem;
-        }
-
-        input:focus, select:focus, textarea:focus {
-            outline: none;
-            border-color: var(--primary-color);
-        }
-
-        /* Tablas */
-        .table-container {
-            overflow-x: auto;
-            margin-top: 20px;
-        }
-
-        table {
-            width: 100%;
-            border-collapse: collapse;
-        }
-
-        th, td {
-            padding: 12px 15px;
-            text-align: left;
-            border-bottom: 1px solid var(--border-color);
-        }
-
-        th {
-            background-color: #f5f5f5;
-            font-weight: 600;
-            color: var(--text-dark);
-        }
-
-        tr:hover {
-            background-color: #f9f9f9;
-        }
-
-        .amount-income {
-            color: var(--success-color);
-            font-weight: 600;
-        }
-
-        .amount-expense {
-            color: var(--danger-color);
-            font-weight: 600;
-        }
-
-        .actions {
-            display: flex;
-            gap: 5px;
-        }
-
-        .action-btn {
-            background: none;
-            border: none;
-            cursor: pointer;
-            font-size: 1rem;
-            padding: 5px;
-            color: var(--text-light);
-        }
-
-        .action-btn:hover {
-            color: var(--primary-color);
-        }
-
-        /* Gráficos */
-        .chart-container {
-            height: 300px;
-            margin-top: 20px;
-            position: relative;
-        }
-
-        /* Filtros */
-        .filters {
-            display: flex;
-            gap: 15px;
-            margin-bottom: 20px;
-            flex-wrap: wrap;
-        }
-
-        .filter-group {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        /* Tabs */
-        .tabs {
-            display: flex;
-            border-bottom: 1px solid var(--border-color);
-            margin-bottom: 20px;
-        }
-
-        .tab {
-            padding: 10px 20px;
-            cursor: pointer;
-            font-weight: 600;
-            color: var(--text-light);
-            border-bottom: 3px solid transparent;
-            transition: all 0.3s;
-        }
-
-        .tab.active {
-            color: var(--primary-color);
-            border-bottom-color: var(--primary-color);
-        }
-
-        .tab-content {
-            display: none;
-        }
-
-        .tab-content.active {
-            display: block;
-        }
-
-        /* Reportes */
-        .reports-section {
-            margin-top: 30px;
-        }
-
-        .report-options {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin-bottom: 30px;
-        }
-
-        .report-card {
-            background-color: var(--bg-white);
-            border-radius: 10px;
-            padding: 20px;
-            box-shadow: var(--shadow);
-            text-align: center;
-            cursor: pointer;
-            transition: all 0.3s;
-        }
-
-        .report-card:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
-        }
-
-        .report-card i {
-            font-size: 36px;
-            color: var(--primary-color);
-            margin-bottom: 15px;
-        }
-
-        /* Responsive */
-        @media (max-width: 768px) {
-            .header-content {
-                flex-direction: column;
-                gap: 15px;
-                text-align: center;
-            }
-            
-            .form-row {
-                flex-direction: column;
-                gap: 0;
-            }
-            
-            .filters {
-                flex-direction: column;
-            }
-            
-            .main-content {
-                grid-template-columns: 1fr;
-            }
-            
-            .dashboard {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        /* Estado de sincronización */
-        .sync-status {
-            position: fixed;
-            bottom: 20px;
-            right: 20px;
-            padding: 10px 15px;
-            border-radius: 5px;
-            font-size: 0.9rem;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-            z-index: 1000;
-            box-shadow: var(--shadow);
-        }
-
-        .sync-status.connected {
-            background-color: var(--success-color);
-            color: white;
-        }
-
-        .sync-status.disconnected {
-            background-color: var(--danger-color);
-            color: white;
-        }
-    </style>
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="stylesheet" href="assets/css/finanzas.css">
 </head>
 <body>
-    <!-- Header -->
-    <header class="header">
-        <div class="header-content">
-            <div class="logo-section">
-                <div class="logo">
-                    <i class="fas fa-calculator"></i>
-                </div>
-                <div class="header-title">
-                    <h1>Contabilidad y Finanzas</h1>
-                    <p>Fondo de Jóvenes - Comité 2026</p>
-                </div>
-            </div>
-            
-            <div class="user-section">
-                <div style="display: flex; gap: 10px;">
-                    <button class="btn btn-secondary" id="backupBtn">
-                        <i class="fas fa-save"></i> Respaldar Datos
-                    </button>
-                    <button class="btn btn-secondary" id="resetBtn">
-                        <i class="fas fa-redo"></i> Nuevo Mes
-                    </button>
-                </div>
-            </div>
-        </div>
-    </header>
-    
-    <div class="container">
-        <!-- Dashboard de estadísticas -->
-        <div class="dashboard">
-            <div class="stat-card">
-                <div class="stat-icon income">
-                    <i class="fas fa-hand-holding-usd"></i>
-                </div>
-                <div class="stat-info">
-                    <h3>Ingresos Totales</h3>
-                    <div class="stat-value positive" id="totalIncome">$0.00</div>
-                </div>
-            </div>
-            
-            <div class="stat-card">
-                <div class="stat-icon expense">
-                    <i class="fas fa-money-bill-wave"></i>
-                </div>
-                <div class="stat-info">
-                    <h3>Egresos Totales</h3>
-                    <div class="stat-value negative" id="totalExpense">$0.00</div>
-                </div>
-            </div>
-            
-            <div class="stat-card">
-                <div class="stat-icon balance">
-                    <i class="fas fa-balance-scale"></i>
-                </div>
-                <div class="stat-info">
-                    <h3>Saldo Actual</h3>
-                    <div class="stat-value positive" id="currentBalance">$0.00</div>
-                </div>
-            </div>
-            
-            <div class="stat-card">
-                <div class="stat-icon offering">
-                    <i class="fas fa-church"></i>
-                </div>
-                <div class="stat-info">
-                    <h3>Ofrendas</h3>
-                    <div class="stat-value positive" id="totalOffering">$0.00</div>
-                </div>
-            </div>
-        </div>
-        
-        <!-- Alertas -->
-        <div class="alerts" id="alertsContainer">
-            <div class="alert info">
-                <div class="alert-icon">
-                    <i class="fas fa-info-circle"></i>
-                </div>
-                <div>Conectando a Firebase... Los cambios se sincronizarán en tiempo real.</div>
-            </div>
-        </div>
-        
-        <!-- Contenido principal -->
-        <div class="main-content">
-            <!-- Columna izquierda -->
-            <div class="left-column">
-                <!-- Registro de transacciones -->
-                <div class="section">
-                    <div class="section-title">
-                        <h2><i class="fas fa-plus-circle"></i> Registrar Transacción</h2>
+    <header id="appHeader"></header>
+
+    <main class="page">
+        <div class="container">
+            <div id="yearBanner"></div>
+
+            <section class="page-hero">
+                <div class="page-hero__title">
+                    <div class="page-hero__icon"><i class="fas fa-scale-balanced"></i></div>
+                    <div>
+                        <h1>Contabilidad y Finanzas <span class="year-tag" data-year>2026</span></h1>
+                        <p>Fondo de Jóvenes · ingresos, egresos, ofrendas y reportes del comité.</p>
                     </div>
-                    
-                    <div class="tabs">
-                        <div class="tab active" data-tab="income">Ingreso</div>
-                        <div class="tab" data-tab="expense">Egreso</div>
-                    </div>
-                    
-                    <!-- Formulario de ingreso -->
-                    <div id="incomeForm" class="tab-content active">
-                        <form id="addIncomeForm">
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="incomeDate">Fecha</label>
-                                    <input type="date" id="incomeDate" required>
+                </div>
+                <div class="page-hero__actions">
+                    <button class="btn btn--ghost" id="backupBtn" type="button"><i class="fas fa-download"></i> Respaldar datos</button>
+                    <button class="btn btn--ghost" id="exportAllBtn" type="button"><i class="fas fa-file-excel"></i> Exportar</button>
+                    <button class="btn btn--accent" id="resetBtn" type="button"><i class="fas fa-box-archive"></i> Cierre de año</button>
+                </div>
+            </section>
+
+            <section class="stats">
+                <div class="stat stat--green">
+                    <div class="stat__icon"><i class="fas fa-hand-holding-dollar"></i></div>
+                    <div><div class="stat__label">Ingresos (sin ofrendas)</div><div class="stat__value" id="totalIncome">$ 0</div><div class="stat__hint" id="totalIncomeHint">&nbsp;</div></div>
+                </div>
+                <div class="stat stat--red">
+                    <div class="stat__icon"><i class="fas fa-money-bill-wave"></i></div>
+                    <div><div class="stat__label">Egresos</div><div class="stat__value" id="totalExpense">$ 0</div><div class="stat__hint" id="totalExpenseHint">&nbsp;</div></div>
+                </div>
+                <div class="stat stat--blue">
+                    <div class="stat__icon"><i class="fas fa-scale-balanced"></i></div>
+                    <div><div class="stat__label">Saldo actual del fondo</div><div class="stat__value" id="currentBalance">$ 0</div><div class="stat__hint">Ingresos − egresos</div></div>
+                </div>
+                <div class="stat stat--orange">
+                    <div class="stat__icon"><i class="fas fa-church"></i></div>
+                    <div><div class="stat__label">Ofrendas</div><div class="stat__value" id="totalOffering">$ 0</div><div class="stat__hint" id="totalOfferingHint">&nbsp;</div></div>
+                </div>
+            </section>
+
+            <div class="alerts-box" id="alertsContainer"></div>
+
+            <div class="grid grid-main">
+                <!-- Columna izquierda -->
+                <div>
+                    <section class="card">
+                        <div class="card__header">
+                            <h2 class="card__title"><i class="fas fa-circle-plus"></i> Registrar transacción</h2>
+                        </div>
+                        <div class="segmented type-switch" role="tablist">
+                            <button type="button" class="tab-type is-active" data-tab="income"><i class="fas fa-arrow-down"></i> Ingreso</button>
+                            <button type="button" class="tab-type" data-tab="expense"><i class="fas fa-arrow-up"></i> Egreso</button>
+                        </div>
+
+                        <form id="addIncomeForm" class="tx-form" novalidate>
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="incomeDate">Fecha <span class="req">*</span></label>
+                                    <input type="date" id="incomeDate">
                                 </div>
-                                <div class="form-group">
-                                    <label for="incomeType">Tipo de Ingreso</label>
-                                    <select id="incomeType" required>
+                                <div class="field">
+                                    <label for="incomeType">Tipo de ingreso <span class="req">*</span></label>
+                                    <select id="incomeType">
                                         <option value="">Seleccionar</option>
                                         <option value="ofrenda">Ofrenda</option>
                                         <option value="donacion">Donación</option>
-                                        <option value="aporte">Aporte comite</option>
+                                        <option value="aporte">Aporte comité</option>
+                                        <option value="actividad">Actividad</option>
+                                        <option value="saldo_anterior">Saldo del año anterior</option>
                                         <option value="otro">Otro</option>
                                     </select>
                                 </div>
-                            </div>
-                            
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="incomeAmount">Monto ($)</label>
-                                    <input type="number" id="incomeAmount" min="0" step="0.01" required>
+                                <div class="field">
+                                    <label for="incomeAmount">Monto <span class="req">*</span></label>
+                                    <div class="input-prefix"><span>$</span><input type="number" id="incomeAmount" min="0" step="100" placeholder="0" inputmode="decimal"></div>
                                 </div>
-                                <div class="form-group">
-                                    <label for="incomeResponsible">Responsable</label>
-                                    <input type="text" id="incomeResponsible" required>
+                                <div class="field">
+                                    <label for="incomeResponsible">Responsable <span class="req">*</span></label>
+                                    <input type="text" id="incomeResponsible" maxlength="80" list="peopleList" placeholder="Quién recibió o recolectó">
+                                </div>
+                                <div class="field span-2">
+                                    <label for="incomeDescription">Descripción <span class="req">*</span></label>
+                                    <textarea id="incomeDescription" rows="2" maxlength="300" placeholder="Ej: Ofrenda del culto de jóvenes del sábado"></textarea>
                                 </div>
                             </div>
-                            
-                            <div class="form-group">
-                                <label for="incomeDescription">Descripción</label>
-                                <textarea id="incomeDescription" rows="3" required></textarea>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn--success btn--block"><i class="fas fa-save"></i> Registrar ingreso</button>
                             </div>
-                            
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-save"></i> Registrar Ingreso
-                            </button>
                         </form>
-                    </div>
-                    
-                    <!-- Formulario de egreso -->
-                    <div id="expenseForm" class="tab-content">
-                        <form id="addExpenseForm">
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="expenseDate">Fecha</label>
-                                    <input type="date" id="expenseDate" required>
+
+                        <form id="addExpenseForm" class="tx-form" novalidate hidden>
+                            <div class="form-grid">
+                                <div class="field">
+                                    <label for="expenseDate">Fecha <span class="req">*</span></label>
+                                    <input type="date" id="expenseDate">
                                 </div>
-                                <div class="form-group">
-                                    <label for="expenseCategory">Categoría</label>
-                                    <select id="expenseCategory" required>
+                                <div class="field">
+                                    <label for="expenseCategory">Categoría <span class="req">*</span></label>
+                                    <select id="expenseCategory">
                                         <option value="">Seleccionar</option>
-                                        <option value="ayuda">Ayuda Social</option>
+                                        <option value="ayuda">Ayuda social</option>
                                         <option value="actividades">Actividades</option>
                                         <option value="transporte">Transporte</option>
                                         <option value="materiales">Materiales</option>
@@ -660,1380 +118,140 @@
                                         <option value="otros">Otros</option>
                                     </select>
                                 </div>
-                            </div>
-                            
-                            <div class="form-row">
-                                <div class="form-group">
-                                    <label for="expenseAmount">Monto ($)</label>
-                                    <input type="number" id="expenseAmount" min="0" step="0.01" required>
+                                <div class="field">
+                                    <label for="expenseAmount">Monto <span class="req">*</span></label>
+                                    <div class="input-prefix"><span>$</span><input type="number" id="expenseAmount" min="0" step="100" placeholder="0" inputmode="decimal"></div>
                                 </div>
-                                <div class="form-group">
-                                    <label for="expenseAuthorized">Persona Autorizada</label>
-                                    <input type="text" id="expenseAuthorized" required>
+                                <div class="field">
+                                    <label for="expenseAuthorized">Persona autorizada <span class="req">*</span></label>
+                                    <input type="text" id="expenseAuthorized" maxlength="80" list="peopleList" placeholder="Quién autorizó el gasto">
+                                </div>
+                                <div class="field span-2">
+                                    <label for="expenseReason">Motivo del gasto <span class="req">*</span></label>
+                                    <textarea id="expenseReason" rows="2" maxlength="300" placeholder="Ej: Compra de refrigerios para la vigilia"></textarea>
                                 </div>
                             </div>
-                            
-                            <div class="form-group">
-                                <label for="expenseReason">Motivo del Gasto</label>
-                                <textarea id="expenseReason" rows="3" required></textarea>
+                            <div class="form-actions">
+                                <button type="submit" class="btn btn--danger btn--block"><i class="fas fa-save"></i> Registrar egreso</button>
                             </div>
-                            
-                            <button type="submit" class="btn btn-primary">
-                                <i class="fas fa-save"></i> Registrar Egreso
-                            </button>
                         </form>
-                    </div>
+                        <datalist id="peopleList"></datalist>
+                    </section>
+
+                    <section class="card">
+                        <div class="card__header"><h2 class="card__title"><i class="fas fa-chart-pie"></i> Distribución de gastos</h2></div>
+                        <div class="chart-container"><canvas id="expenseChart"></canvas><div class="chart-empty" id="expenseChartEmpty" hidden>No hay egresos registrados</div></div>
+                    </section>
                 </div>
-                
-                <!-- Gráfico de distribución de gastos -->
-                <div class="section">
-                    <div class="section-title">
-                        <h2><i class="fas fa-chart-pie"></i> Distribución de Gastos</h2>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="expenseChart"></canvas>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Columna derecha -->
-            <div class="right-column">
-                <!-- Tabla de transacciones recientes -->
-                <div class="section">
-                    <div class="section-title">
-                        <h2><i class="fas fa-history"></i> Transacciones Recientes</h2>
-                        <div class="filters">
-                            <select id="filterType">
+
+                <!-- Columna derecha -->
+                <div>
+                    <section class="card">
+                        <div class="card__header">
+                            <h2 class="card__title"><i class="fas fa-clock-rotate-left"></i> Transacciones</h2>
+                            <span class="cell-sub" id="txSummary"></span>
+                        </div>
+                        <div class="toolbar">
+                            <div class="input-icon search"><i class="fas fa-search"></i><input class="input" type="search" id="filterSearch" placeholder="Buscar descripción o responsable…"></div>
+                            <select class="select" id="filterType" aria-label="Tipo">
                                 <option value="all">Todas</option>
                                 <option value="income">Ingresos</option>
+                                <option value="offering">Solo ofrendas</option>
                                 <option value="expense">Egresos</option>
                             </select>
-                            <select id="filterMonth">
-                                <option value="all">Todos los meses</option>
-                                <!-- Los meses se cargarán dinámicamente -->
-                            </select>
+                            <select class="select" id="filterMonth" aria-label="Mes"><option value="all">Todos los meses</option></select>
                         </div>
-                    </div>
-                    
-                    <div class="table-container">
-                        <table id="transactionsTable">
-                            <thead>
-                                <tr>
-                                    <th>Fecha</th>
-                                    <th>Tipo</th>
-                                    <th>Descripción</th>
-                                    <th>Monto</th>
-                                    <th>Acciones</th>
-                                </tr>
-                            </thead>
-                            <tbody id="transactionsBody">
-                                <!-- Las transacciones se cargarán dinámicamente -->
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-                
-                <!-- Gráfico de balance mensual -->
-                <div class="section">
-                    <div class="section-title">
-                        <h2><i class="fas fa-chart-line"></i> Balance Mensual</h2>
-                    </div>
-                    <div class="chart-container">
-                        <canvas id="balanceChart"></canvas>
-                    </div>
+                        <div class="table-wrap table-wrap--tall">
+                            <table class="table" id="transactionsTable">
+                                <thead>
+                                    <tr><th>Fecha</th><th>Tipo</th><th>Descripción</th><th class="num">Monto</th><th>Acciones</th></tr>
+                                </thead>
+                                <tbody id="transactionsBody"></tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <section class="card">
+                        <div class="card__header"><h2 class="card__title"><i class="fas fa-chart-column"></i> Balance mensual <span data-year>2026</span></h2></div>
+                        <div class="chart-container chart-container--wide"><canvas id="balanceChart"></canvas></div>
+                    </section>
                 </div>
             </div>
-        </div>
-        
-        <!-- Sección de reportes -->
-        <div class="section reports-section">
-            <div class="section-title">
-                <h2><i class="fas fa-file-alt"></i> Reportes</h2>
-            </div>
-            
-            <div class="report-options">
-                <div class="report-card" id="monthlyReport">
-                    <i class="fas fa-calendar-alt"></i>
-                    <h3>Reporte Mensual</h3>
-                    <p>Resumen de ingresos y egresos del mes</p>
-                </div>
-                
-                <div class="report-card" id="quarterlyReport">
-                    <i class="fas fa-chart-bar"></i>
-                    <h3>Reporte Trimestral</h3>
-                    <p>Balance cada 3 meses</p>
-                </div>
-                
-                <div class="report-card" id="annualReport">
-                    <i class="fas fa-chart-line"></i>
-                    <h3>Reporte Anual</h3>
-                    <p>Resumen completo del año</p>
-                </div>
-                
-                <div class="report-card" id="offeringReport">
-                    <i class="fas fa-church"></i>
-                    <h3>Reporte de Ofrendas</h3>
-                    <p>Detalle de ofrendas</p>
-                </div>
-            </div>
-            
-            <div id="reportContent" style="display: none;">
-                <div class="section-title">
-                    <h2 id="reportTitle"></h2>
+
+            <!-- Reportes -->
+            <section class="card reports-section">
+                <div class="card__header">
                     <div>
-                        <button class="btn btn-secondary" id="printReport">
-                            <i class="fas fa-print"></i> Imprimir
-                        </button>
-                        <button class="btn btn-secondary" id="exportExcel">
-                            <i class="fas fa-file-excel"></i> Exportar
-                        </button>
+                        <h2 class="card__title"><i class="fas fa-file-lines"></i> Reportes</h2>
+                        <p class="card__subtitle">Elige el periodo y el tipo de reporte. Puedes imprimirlo o exportarlo a Excel.</p>
+                    </div>
+                    <div class="btn-row">
+                        <label class="inline-field">Mes <select class="select" id="reportMonth"></select></label>
+                        <label class="inline-field">Trimestre <select class="select" id="reportQuarter">
+                            <option value="1">1° (Ene–Mar)</option><option value="2">2° (Abr–Jun)</option>
+                            <option value="3">3° (Jul–Sep)</option><option value="4">4° (Oct–Dic)</option>
+                        </select></label>
                     </div>
                 </div>
-                
-                <div id="reportDetails">
-                    <!-- El contenido del reporte se cargará aquí -->
+                <div class="report-options">
+                    <button class="report-card" id="monthlyReport" type="button"><i class="fas fa-calendar-days"></i><h3>Reporte mensual</h3><p>Ingresos y egresos del mes</p></button>
+                    <button class="report-card" id="quarterlyReport" type="button"><i class="fas fa-chart-column"></i><h3>Reporte trimestral</h3><p>Balance del trimestre</p></button>
+                    <button class="report-card" id="annualReport" type="button"><i class="fas fa-chart-line"></i><h3>Reporte anual</h3><p>Resumen completo del año</p></button>
+                    <button class="report-card" id="offeringReport" type="button"><i class="fas fa-church"></i><h3>Reporte de ofrendas</h3><p>Detalle de ofrendas del año</p></button>
                 </div>
-            </div>
+                <div id="reportContent" hidden>
+                    <div class="report-head">
+                        <h3 id="reportTitle"></h3>
+                        <div class="btn-row">
+                            <button class="btn btn--sm btn--ghost" id="printReport" type="button"><i class="fas fa-print"></i> Imprimir</button>
+                            <button class="btn btn--sm btn--ghost" id="exportExcel" type="button"><i class="fas fa-file-excel"></i> Exportar Excel</button>
+                        </div>
+                    </div>
+                    <div id="reportDetails"></div>
+                </div>
+            </section>
+
+            <!-- Ayuda -->
+            <section class="card help-card">
+                <div class="card__header"><h2 class="card__title"><i class="fas fa-circle-info"></i> Cómo usar el sistema</h2></div>
+                <div class="grid grid-3">
+                    <div>
+                        <h4><i class="fas fa-shoe-prints"></i> Primeros pasos</h4>
+                        <ol>
+                            <li>Registra las ofrendas como <b>Ingreso → Ofrenda</b>.</li>
+                            <li>Registra todos los gastos como <b>Egreso</b>.</li>
+                            <li>Usa descripciones claras en cada transacción.</li>
+                            <li>Revisa el saldo actual en el tablero.</li>
+                            <li>Genera el reporte mensual para el comité.</li>
+                        </ol>
+                    </div>
+                    <div>
+                        <h4><i class="fas fa-lightbulb"></i> Recomendaciones</h4>
+                        <ul>
+                            <li>Registra las transacciones el mismo día.</li>
+                            <li>Clasifica bien cada ingreso y egreso.</li>
+                            <li>Revisa las alertas del sistema.</li>
+                            <li>Descarga un respaldo cada mes.</li>
+                        </ul>
+                    </div>
+                    <div>
+                        <h4><i class="fas fa-box-archive"></i> Corte de año</h4>
+                        <p>Cada año se lleva por separado. Con <b>Cierre de año</b> puedes abrir el año siguiente limpio y trasladar el saldo como ingreso inicial. Los años anteriores quedan guardados en el selector de año.</p>
+                    </div>
+                </div>
+                <div class="alert alert--info" style="margin-top:16px"><i class="fas fa-church"></i><div><b>Ofrendas:</b> se registran como Ingreso → Ofrenda, con la fecha del culto, el monto recaudado y quién lo recolectó. Se muestran aparte y no suman al saldo del fondo.</div></div>
+            </section>
         </div>
-        
-        <!-- Información de uso -->
-        <div class="section" style="margin-top: 30px;">
-            <div class="section-title">
-                <h2><i class="fas fa-info-circle"></i> Cómo Usar el Sistema</h2>
-            </div>
-            
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
-                <div>
-                    <h3 style="color: var(--primary-color); margin-bottom: 10px;">📝 Primeros Pasos</h3>
-                    <ul style="padding-left: 20px; line-height: 1.6;">
-                        <li><strong>1.</strong> Comienza registrando las ofrendas como "Ingresos"</li>
-                        <li><strong>2.</strong> Registra todos los gastos como "Egresos"</li>
-                        <li><strong>3.</strong> Usa descripciones claras para cada transacción</li>
-                        <li><strong>4.</strong> Revisa el saldo actual en el dashboard</li>
-                        <li><strong>5.</strong> Genera reportes mensuales para control</li>
-                    </ul>
-                </div>
-                
-                <div>
-                    <h3 style="color: var(--primary-color); margin-bottom: 10px;">💡 Recomendaciones</h3>
-                    <ul style="padding-left: 20px; line-height: 1.6;">
-                        <li>• Registra las transacciones inmediatamente después de ocurrir</li>
-                        <li>• Clasifica correctamente cada ingreso y egreso</li>
-                        <li>• Revisa las alertas del sistema regularmente</li>
-                        <li>• Genera un reporte mensual para presentar al comité</li>
-                        <li>• Respaldar los datos periódicamente</li>
-                    </ul>
-                </div>
-            </div>
-            
-            <div style="margin-top: 20px; padding: 15px; background-color: #E8F5E9; border-radius: 10px;">
-                <h3 style="color: var(--primary-dark); margin-bottom: 10px;"><i class="fas fa-lightbulb"></i> Tip para Ofrendas</h3>
-                <p>Para registrar ofrendas: selecciona "Ingreso" → Tipo "Ofrenda" → Fecha del sábado correspondiente → Monto recaudado → Responsable quien recolectó.</p>
-            </div>
-        </div>
-        
-        <!-- Nota sobre datos -->
-        <div style="text-align: center; margin-top: 30px; padding: 15px; background-color: #FFF3E0; border-radius: 10px;">
-            <p><i class="fas fa-exclamation-triangle" style="color: var(--warning-color);"></i> <strong>Nota:</strong> Los datos se sincronizan en tiempo real con Firebase. Todos los miembros del comité ven los mismos datos.</p>
-        </div>
-    </div>
+    </main>
 
-    <!-- Estado de sincronización -->
-    <div id="syncStatus" class="sync-status disconnected">
-        <i class="fas fa-cloud"></i>
-        <span>Conectando...</span>
-    </div>
+    <footer id="appFooter"></footer>
 
-    <script>
-        // ================================
-        // INICIALIZACIÓN DE FIREBASE
-        // ================================
-        const firebaseConfig = {
-            apiKey: "AIzaSyDbznvOi64PR13UX5hSL0_kFffiqprDhBs",
-            authDomain: "base-contabilidad-6fb43.firebaseapp.com",
-            databaseURL: "https://base-contabilidad-6fb43-default-rtdb.firebaseio.com",
-            projectId: "base-contabilidad-6fb43",
-            storageBucket: "base-contabilidad-6fb43.firebasestorage.app",
-            messagingSenderId: "1047864169826",
-            appId: "1:1047864169826:web:e7aca0d085934fc07d483b",
-            measurementId: "G-904Z0GEFL0"
-        };
-
-        // Inicializar Firebase
-        firebase.initializeApp(firebaseConfig);
-        const database = firebase.database();
-
-        // Variables globales
-        let transactions = [];
-        let currentUser = "Usuario_" + Math.random().toString(36).substr(2, 5); // ID de usuario temporal
-
-        // ================================
-        // FUNCIONES DE FIREBASE
-        // ================================
-
-        // Actualizar estado de conexión
-        function updateConnectionStatus(connected) {
-            const statusElement = document.getElementById('syncStatus');
-            if (connected) {
-                statusElement.className = 'sync-status connected';
-                statusElement.innerHTML = '<i class="fas fa-cloud"></i><span>Conectado - Cambios en tiempo real</span>';
-            } else {
-                statusElement.className = 'sync-status disconnected';
-                statusElement.innerHTML = '<i class="fas fa-cloud-slash"></i><span>Desconectado - Modo local</span>';
-            }
-        }
-
-        // Escuchar cambios en tiempo real
-        function listenForRealTimeUpdates() {
-            database.ref("transactions").on("value", snapshot => {
-                const data = snapshot.val();
-                if (data) {
-                    // Convertir objeto a array
-                    transactions = Object.values(data);
-                    
-                    // Actualizar interfaz
-                    updateDashboard();
-                    updateTransactionsTable();
-                    updateCharts();
-                    updateAlerts();
-                    loadMonthFilters();
-                    
-                    updateConnectionStatus(true);
-                } else {
-                    transactions = [];
-                    updateConnectionStatus(true);
-                }
-            });
-
-            // Detectar desconexión
-            database.ref(".info/connected").on("value", snapshot => {
-                updateConnectionStatus(snapshot.val() === true);
-            });
-        }
-
-        // Guardar transacción en Firebase
-        function saveTransactionToFirebase(transaction) {
-            // Usar ID como clave en Firebase
-            database.ref("transactions/" + transaction.id).set(transaction)
-                .then(() => {
-                    console.log("Transacción guardada en Firebase");
-                })
-                .catch(error => {
-                    console.error("Error al guardar en Firebase:", error);
-                    showErrorMessage("Error al guardar en la nube. Datos guardados localmente.");
-                });
-        }
-
-        // Eliminar transacción de Firebase
-        function deleteTransactionFromFirebase(id) {
-            database.ref("transactions/" + id).remove()
-                .then(() => {
-                    console.log("Transacción eliminada de Firebase");
-                })
-                .catch(error => {
-                    console.error("Error al eliminar de Firebase:", error);
-                    showErrorMessage("Error al eliminar de la nube.");
-                });
-        }
-
-        // ================================
-        // FUNCIONES PRINCIPALES (MODIFICADAS)
-        // ================================
-
-        // Inicializar la aplicación
-        document.addEventListener('DOMContentLoaded', function() {
-            initializeDateInputs();
-            setupEventListeners();
-            listenForRealTimeUpdates();
-            updateConnectionStatus(false);
-            
-            // Actualizar alerta inicial
-            const alertsContainer = document.getElementById('alertsContainer');
-            alertsContainer.innerHTML = '<div class="alert success"><div class="alert-icon"><i class="fas fa-check-circle"></i></div><div>Sistema conectado a Firebase. Los cambios se sincronizarán en tiempo real con todos los usuarios.</div></div>';
-        });
-
-        // Configurar event listeners (modificado para Firebase)
-        function setupEventListeners() {
-            // Tabs para formularios
-            document.querySelectorAll('.tab').forEach(tab => {
-                tab.addEventListener('click', function() {
-                    const tabId = this.getAttribute('data-tab');
-                    
-                    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-                    this.classList.add('active');
-                    
-                    document.querySelectorAll('.tab-content').forEach(content => {
-                        content.classList.remove('active');
-                    });
-                    document.getElementById(`${tabId}Form`).classList.add('active');
-                });
-            });
-            
-            // Formulario de ingreso (MODIFICADO PARA FIREBASE)
-            document.getElementById('addIncomeForm').addEventListener('submit', function(e) {
-                e.preventDefault();
-                
-                const date = document.getElementById('incomeDate').value;
-                const type = document.getElementById('incomeType').value;
-                const amount = parseFloat(document.getElementById('incomeAmount').value);
-                const description = document.getElementById('incomeDescription').value;
-                const responsible = document.getElementById('incomeResponsible').value;
-                
-                if (!date || !type || !amount || !description || !responsible) {
-                    alert('Por favor, completa todos los campos');
-                    return;
-                }
-                
-                const transactionDate = new Date(date);
-                const newTransaction = {
-                    id: Date.now(),
-                    type: 'income',
-                    date: date,
-                    amount: amount,
-                    description: description,
-                    category: type,
-                    responsible: responsible,
-                    month: transactionDate.getMonth() + 1,
-                    year: transactionDate.getFullYear(),
-                    createdAt: new Date().toISOString(),
-                    createdBy: currentUser
-                };
-                
-                // Guardar en Firebase (esto activará el listener en tiempo real)
-                saveTransactionToFirebase(newTransaction);
-                
-                // Limpiar formulario
-                this.reset();
-                document.getElementById('incomeDate').value = getCurrentDate();
-                
-                showSuccessMessage('Ingreso registrado y sincronizado');
-            });
-            
-            // Formulario de egreso (MODIFICADO PARA FIREBASE)
-            document.getElementById('addExpenseForm').addEventListener('submit', function(e) {
-                e.preventDefault();
-                
-                const date = document.getElementById('expenseDate').value;
-                const category = document.getElementById('expenseCategory').value;
-                const amount = parseFloat(document.getElementById('expenseAmount').value);
-                const reason = document.getElementById('expenseReason').value;
-                const authorized = document.getElementById('expenseAuthorized').value;
-                
-                if (!date || !category || !amount || !reason || !authorized) {
-                    alert('Por favor, completa todos los campos');
-                    return;
-                }
-                
-                const transactionDate = new Date(date);
-                const newTransaction = {
-                    id: Date.now(),
-                    type: 'expense',
-                    date: date,
-                    amount: amount,
-                    description: reason,
-                    category: category,
-                    authorized: authorized,
-                    month: transactionDate.getMonth() + 1,
-                    year: transactionDate.getFullYear(),
-                    createdAt: new Date().toISOString(),
-                    createdBy: currentUser
-                };
-                
-                // Guardar en Firebase
-                saveTransactionToFirebase(newTransaction);
-                
-                this.reset();
-                document.getElementById('expenseDate').value = getCurrentDate();
-                
-                showSuccessMessage('Egreso registrado y sincronizado');
-            });
-            
-            // Filtros de transacciones
-            document.getElementById('filterType').addEventListener('change', updateTransactionsTable);
-            document.getElementById('filterMonth').addEventListener('change', updateTransactionsTable);
-            
-            // Botones de reportes
-            document.getElementById('monthlyReport').addEventListener('click', () => generateReport('monthly'));
-            document.getElementById('quarterlyReport').addEventListener('click', () => generateReport('quarterly'));
-            document.getElementById('annualReport').addEventListener('click', () => generateReport('annual'));
-            document.getElementById('offeringReport').addEventListener('click', () => generateReport('offering'));
-            
-            // Botones de exportación
-            document.getElementById('printReport').addEventListener('click', printReport);
-            document.getElementById('exportExcel').addEventListener('click', exportToExcel);
-            
-            // Botón de respaldo (ahora exporta desde Firebase)
-            document.getElementById('backupBtn').addEventListener('click', backupData);
-            
-            // Botón de nuevo mes
-            document.getElementById('resetBtn').addEventListener('click', startNewMonth);
-        }
-
-        // Eliminar transacción (MODIFICADO PARA FIREBASE)
-        function deleteTransaction(id) {
-            if (!confirm('¿Estás seguro de que deseas eliminar esta transacción?')) return;
-            
-            // Eliminar de Firebase (esto activará el listener en tiempo real)
-            deleteTransactionFromFirebase(id);
-            
-            showSuccessMessage('Transacción eliminada y sincronizada');
-        }
-
-        // ================================
-        // FUNCIONES AUXILIARES
-        // ================================
-
-        // Obtener fecha actual
-        function getCurrentDate() {
-            const now = new Date();
-            const year = now.getFullYear();
-            const month = String(now.getMonth() + 1).padStart(2, '0');
-            const day = String(now.getDate()).padStart(2, '0');
-            return `${year}-${month}-${day}`;
-        }
-
-        // Inicializar campos de fecha
-        function initializeDateInputs() {
-            const currentDate = getCurrentDate();
-            document.getElementById('incomeDate').value = currentDate;
-            document.getElementById('expenseDate').value = currentDate;
-        }
-
-        // CORRECCIÓN 1: Actualizar dashboard (SEPARAR OFRENDAS DE INGRESOS)
-        function updateDashboard() {
-            // Ingresos totales (EXCLUYENDO ofrendas)
-            const totalIncome = transactions
-                .filter(t => t.type === 'income' && t.category !== 'ofrenda')
-                .reduce((sum, t) => sum + t.amount, 0);
-                
-            const totalExpense = transactions
-                .filter(t => t.type === 'expense')
-                .reduce((sum, t) => sum + t.amount, 0);
-                
-            // Saldo actual = Ingresos (sin ofrendas) - Egresos
-            const currentBalance = totalIncome - totalExpense;
-            
-            // Ofrendas totales (solo transacciones con category === 'ofrenda')
-            const totalOffering = transactions
-                .filter(t => t.category === 'ofrenda')
-                .reduce((sum, t) => sum + t.amount, 0);
-            
-            document.getElementById('totalIncome').textContent = `$${totalIncome.toFixed(2)}`;
-            document.getElementById('totalExpense').textContent = `$${totalExpense.toFixed(2)}`;
-            document.getElementById('currentBalance').textContent = `$${currentBalance.toFixed(2)}`;
-            document.getElementById('totalOffering').textContent = `$${totalOffering.toFixed(2)}`;
-            
-            const balanceElement = document.getElementById('currentBalance');
-            balanceElement.className = currentBalance >= 0 ? 'stat-value positive' : 'stat-value negative';
-        }
-
-        // Respaldar datos (ahora exporta desde Firebase)
-        function backupData() {
-            const dataStr = JSON.stringify(transactions, null, 2);
-            const dataBlob = new Blob([dataStr], {type: 'application/json'});
-            
-            const url = URL.createObjectURL(dataBlob);
-            const link = document.createElement('a');
-            link.href = url;
-            link.download = `respaldo_fondo_jovenes_${new Date().toISOString().slice(0,10)}.json`;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-            
-            showSuccessMessage('Datos respaldados exitosamente');
-        }
-
-        // Mostrar mensaje de éxito
-        function showSuccessMessage(message) {
-            const messageDiv = document.createElement('div');
-            messageDiv.style.cssText = `
-                position: fixed;
-                top: 20px;
-                right: 20px;
-                background-color: var(--success-color);
-                color: white;
-                padding: 15px 20px;
-                border-radius: 5px;
-                box-shadow: var(--shadow);
-                z-index: 1000;
-                display: flex;
-                align-items: center;
-                gap: 10px;
-            `;
-            messageDiv.innerHTML = `<i class="fas fa-check-circle"></i> ${message}`;
-            
-            document.body.appendChild(messageDiv);
-            
-            setTimeout(() => {
-                if (messageDiv.parentNode) {
-                    document.body.removeChild(messageDiv);
-                }
-            }, 3000);
-        }
-
-        // Mostrar mensaje de error
-        function showErrorMessage(message) {
-            const messageDiv = document.createElement('div');
-            messageDiv.style.cssText = `
-                position: fixed;
-                top: 20px;
-                right: 20px;
-                background-color: var(--danger-color);
-                color: white;
-                padding: 15px 20px;
-                border-radius: 5px;
-                box-shadow: var(--shadow);
-                z-index: 1000;
-                display: flex;
-                align-items: center;
-                gap: 10px;
-            `;
-            messageDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
-            
-            document.body.appendChild(messageDiv);
-            
-            setTimeout(() => {
-                if (messageDiv.parentNode) {
-                    document.body.removeChild(messageDiv);
-                }
-            }, 3000);
-        }
-
-        // CORRECCIÓN 2: FUNCIÓN ÚNICA PARA RENDERIZAR REPORTES
-        function renderReport(title, data) {
-            if (data.length === 0) {
-                document.getElementById('reportDetails').innerHTML = '<p>No hay datos para mostrar en este reporte.</p>';
-                return;
-            }
-            
-            let total = 0;
-            let html = `
-                <div style="margin-bottom: 20px;">
-                    <p><strong>Total de registros:</strong> ${data.length}</p>
-                </div>
-                <div class="table-container">
-                    <table class="report-table" style="width:100%; border-collapse: collapse;">
-                        <thead>
-                            <tr>
-                                <th style="padding: 10px; border: 1px solid #ddd; background-color: #f5f5f5;">Fecha</th>
-                                <th style="padding: 10px; border: 1px solid #ddd; background-color: #f5f5f5;">Tipo</th>
-                                <th style="padding: 10px; border: 1px solid #ddd; background-color: #f5f5f5;">Categoría</th>
-                                <th style="padding: 10px; border: 1px solid #ddd; background-color: #f5f5f5;">Descripción</th>
-                                <th style="padding: 10px; border: 1px solid #ddd; background-color: #f5f5f5;">Monto</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-            `;
-            
-            data.forEach(t => {
-                const typeText = t.type === 'income' ? 'Ingreso' : 'Egreso';
-                const categoryText = getCategoryText(t.category);
-                const dateObj = new Date(t.date);
-                const formattedDate = dateObj.toLocaleDateString('es-ES');
-                
-                total += t.amount;
-                
-                html += `
-                    <tr>
-                        <td style="padding: 10px; border: 1px solid #ddd;">${formattedDate}</td>
-                        <td style="padding: 10px; border: 1px solid #ddd;">${typeText}</td>
-                        <td style="padding: 10px; border: 1px solid #ddd;">${categoryText}</td>
-                        <td style="padding: 10px; border: 1px solid #ddd;">${t.description}</td>
-                        <td style="padding: 10px; border: 1px solid #ddd; font-weight: 600; color: ${t.type === 'income' ? 'var(--success-color)' : 'var(--danger-color)'}">
-                            ${t.type === 'income' ? '+' : '-'}$${t.amount.toFixed(2)}
-                        </td>
-                    </tr>
-                `;
-            });
-            
-            html += `
-                        </tbody>
-                        <tfoot>
-                            <tr>
-                                <td colspan="4" style="padding: 10px; border: 1px solid #ddd; text-align: right; font-weight: bold;">Total:</td>
-                                <td style="padding: 10px; border: 1px solid #ddd; font-weight: bold; color: ${total >= 0 ? 'var(--success-color)' : 'var(--danger-color)'}">
-                                    $${total.toFixed(2)}
-                                </td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
-            `;
-            
-            document.getElementById('reportDetails').innerHTML = html;
-        }
-
-        // CORRECCIÓN 2: FUNCIONES DE REPORTES ACTUALIZADAS (ÚNICAS)
-        function generateMonthlyReport() {
-            const now = new Date();
-            const month = now.getMonth() + 1;
-            const year = now.getFullYear();
-
-            const data = transactions.filter(t => t.month === month && t.year === year);
-            
-            const monthNames = ["Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio",
-                               "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"];
-            
-            document.getElementById('reportTitle').textContent = `Reporte Mensual - ${monthNames[month-1]} ${year}`;
-            renderReport(`Reporte Mensual - ${monthNames[month-1]} ${year}`, data);
-        }
-
-        function generateQuarterlyReport() {
-            const now = new Date();
-            const quarter = Math.floor(now.getMonth() / 3) + 1;
-            const year = now.getFullYear();
-
-            const data = transactions.filter(t => {
-                const q = Math.floor((t.month - 1) / 3) + 1;
-                return q === quarter && t.year === year;
-            });
-            
-            const quarterNames = {
-                1: "Primer Trimestre",
-                2: "Segundo Trimestre", 
-                3: "Tercer Trimestre",
-                4: "Cuarto Trimestre"
-            };
-            
-            document.getElementById('reportTitle').textContent = `Reporte Trimestral - ${quarterNames[quarter]} ${year}`;
-            renderReport(`Reporte Trimestral - ${quarterNames[quarter]} ${year}`, data);
-        }
-
-        function generateAnnualReport() {
-            const year = new Date().getFullYear();
-
-            const data = transactions.filter(t => t.year === year);
-            
-            document.getElementById('reportTitle').textContent = `Reporte Anual ${year}`;
-            renderReport(`Reporte Anual ${year}`, data);
-        }
-
-        function generateOfferingReport() {
-            const data = transactions.filter(t => t.category === 'ofrenda');
-            
-            document.getElementById('reportTitle').textContent = `Reporte de Ofrendas`;
-            renderReport(`Reporte de Ofrendas`, data);
-        }
-
-        // CORRECCIÓN 2: FUNCIÓN PRINCIPAL DE REPORTES
-        function generateReport(type) {
-            if (!transactions.length) {
-                alert('No hay transacciones registradas');
-                return;
-            }
-
-            document.getElementById('reportContent').style.display = 'block';
-
-            switch (type) {
-                case 'monthly':
-                    generateMonthlyReport();
-                    break;
-                case 'quarterly':
-                    generateQuarterlyReport();
-                    break;
-                case 'annual':
-                    generateAnnualReport();
-                    break;
-                case 'offering':
-                    generateOfferingReport();
-                    break;
-            }
-            
-            // Desplazar hacia la sección de reportes
-            document.getElementById('reportContent').scrollIntoView({ behavior: 'smooth' });
-        }
-
-        // ================================
-        // CÓDIGO RESTANTE (CON MODIFICACIONES MENORES)
-        // ================================
-
-        // Actualizar tabla de transacciones
-        function updateTransactionsTable() {
-            const filterType = document.getElementById('filterType').value;
-            const filterMonth = document.getElementById('filterMonth').value;
-            
-            let filteredTransactions = transactions;
-            
-            if (filterType !== 'all') {
-                filteredTransactions = filteredTransactions.filter(t => t.type === filterType);
-            }
-            
-            if (filterMonth !== 'all') {
-                filteredTransactions = filteredTransactions.filter(t => {
-                    const monthYear = `${t.month}-${t.year}`;
-                    return monthYear === filterMonth;
-                });
-            }
-            
-            filteredTransactions.sort((a, b) => new Date(b.date) - new Date(a.date));
-            
-            const tbody = document.getElementById('transactionsBody');
-            tbody.innerHTML = '';
-            
-            filteredTransactions.forEach(transaction => {
-                const row = document.createElement('tr');
-                
-                const dateObj = new Date(transaction.date);
-                const formattedDate = dateObj.toLocaleDateString('es-ES');
-                
-                const typeText = transaction.type === 'income' ? 'Ingreso' : 'Egreso';
-                const categoryText = getCategoryText(transaction.category);
-                
-                const amountClass = transaction.type === 'income' ? 'amount-income' : 'amount-expense';
-                const amountPrefix = transaction.type === 'income' ? '+' : '-';
-                
-                row.innerHTML = `
-                    <td>${formattedDate}</td>
-                    <td>${typeText} - ${categoryText}</td>
-                    <td>${transaction.description}</td>
-                    <td class="${amountClass}">${amountPrefix}$${transaction.amount.toFixed(2)}</td>
-                    <td class="actions">
-                        <button class="action-btn view-btn" data-id="${transaction.id}" title="Ver detalles">
-                            <i class="fas fa-eye"></i>
-                        </button>
-                        <button class="action-btn edit-btn" data-id="${transaction.id}" title="Editar">
-                            <i class="fas fa-edit"></i>
-                        </button>
-                        <button class="action-btn delete-btn" data-id="${transaction.id}" title="Eliminar">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </td>
-                `;
-                
-                tbody.appendChild(row);
-            });
-            
-            addTransactionButtonListeners();
-        }
-
-        // Obtener texto descriptivo para categorías
-        function getCategoryText(category) {
-            const categories = {
-                'ofrenda': 'Ofrenda',
-                'donacion': 'Donación',
-                'actividad': 'Actividad',
-                'aporte': 'Aporte Especial',
-                'otro': 'Otro Ingreso',
-                'ayuda': 'Ayuda Social',
-                'actividades': 'Actividades',
-                'transporte': 'Transporte',
-                'materiales': 'Materiales',
-                'eventos': 'Eventos',
-                'otros': 'Otros Gastos'
-            };
-            
-            return categories[category] || category;
-        }
-
-        // Agregar event listeners a los botones de transacciones
-        function addTransactionButtonListeners() {
-            document.querySelectorAll('.view-btn').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const id = parseInt(this.getAttribute('data-id'));
-                    viewTransactionDetails(id);
-                });
-            });
-            
-            document.querySelectorAll('.edit-btn').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const id = parseInt(this.getAttribute('data-id'));
-                    editTransaction(id);
-                });
-            });
-            
-            document.querySelectorAll('.delete-btn').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    const id = parseInt(this.getAttribute('data-id'));
-                    deleteTransaction(id);
-                });
-            });
-        }
-
-        // Ver detalles de transacción
-        function viewTransactionDetails(id) {
-            const transaction = transactions.find(t => t.id === id);
-            if (!transaction) return;
-            
-            const typeText = transaction.type === 'income' ? 'Ingreso' : 'Egreso';
-            const categoryText = getCategoryText(transaction.category);
-            const dateObj = new Date(transaction.date);
-            const formattedDate = dateObj.toLocaleDateString('es-ES', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
-            
-            let details = `
-                <div style="padding: 20px; max-width: 500px;">
-                    <h3 style="color: var(--primary-color); margin-bottom: 15px;">Detalles de la Transacción</h3>
-                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 15px;">
-                        <div><strong>Tipo:</strong></div><div>${typeText}</div>
-                        <div><strong>Categoría:</strong></div><div>${categoryText}</div>
-                        <div><strong>Fecha:</strong></div><div>${formattedDate}</div>
-                        <div><strong>Monto:</strong></div><div>$${transaction.amount.toFixed(2)}</div>
-                    </div>
-                    <div style="margin-bottom: 15px;">
-                        <strong>Descripción:</strong><br>
-                        ${transaction.description}
-                    </div>
-            `;
-            
-            if (transaction.type === 'income') {
-                details += `<div><strong>Responsable:</strong> ${transaction.responsible}</div>`;
-            } else {
-                details += `<div><strong>Autorizado por:</strong> ${transaction.authorized}</div>`;
-            }
-            
-            if (transaction.createdBy) {
-                details += `<div style="margin-top: 10px;"><strong>Creado por:</strong> ${transaction.createdBy}</div>`;
-            }
-            
-            if (transaction.updatedBy) {
-                details += `<div><strong>Modificado por:</strong> ${transaction.updatedBy}</div>`;
-            }
-            
-            details += `
-                    <div style="margin-top: 15px; font-size: 0.9em; color: var(--text-light);">
-                        <strong>Registrado el:</strong> ${new Date(transaction.createdAt).toLocaleString('es-ES')}
-                    </div>
-                </div>
-            `;
-            
-            showModal('Detalles de Transacción', details);
-        }
-
-        // Editar transacción
-        function editTransaction(id) {
-            const transaction = transactions.find(t => t.id === id);
-            if (!transaction) return;
-            
-            let formHtml = '';
-            
-            if (transaction.type === 'income') {
-                formHtml = `
-                    <form id="editIncomeForm" style="padding: 20px;">
-                        <div class="form-group">
-                            <label for="editIncomeDate">Fecha</label>
-                            <input type="date" id="editIncomeDate" value="${transaction.date}" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="editIncomeType">Tipo de Ingreso</label>
-                            <select id="editIncomeType" required>
-                                <option value="ofrenda" ${transaction.category === 'ofrenda' ? 'selected' : ''}>Ofrenda</option>
-                                <option value="donacion" ${transaction.category === 'donacion' ? 'selected' : ''}>Donación</option>
-                                <option value="aporte" ${transaction.category === 'aporte' ? 'selected' : ''}>Aporte Especial</option>
-                                <option value="otro" ${transaction.category === 'otro' ? 'selected' : ''}>Otro</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="editIncomeAmount">Monto ($)</label>
-                            <input type="number" id="editIncomeAmount" value="${transaction.amount}" min="0" step="0.01" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="editIncomeResponsible">Responsable</label>
-                            <input type="text" id="editIncomeResponsible" value="${transaction.responsible}" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="editIncomeDescription">Descripción</label>
-                            <textarea id="editIncomeDescription" rows="3" required>${transaction.description}</textarea>
-                        </div>
-                        <input type="hidden" id="editTransactionId" value="${transaction.id}">
-                        <button type="submit" class="btn btn-primary">Guardar Cambios</button>
-                    </form>
-                `;
-            } else {
-                formHtml = `
-                    <form id="editExpenseForm" style="padding: 20px;">
-                        <div class="form-group">
-                            <label for="editExpenseDate">Fecha</label>
-                            <input type="date" id="editExpenseDate" value="${transaction.date}" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="editExpenseCategory">Categoría</label>
-                            <select id="editExpenseCategory" required>
-                                <option value="ayuda" ${transaction.category === 'ayuda' ? 'selected' : ''}>Ayuda Social</option>
-                                <option value="actividades" ${transaction.category === 'actividades' ? 'selected' : ''}>Actividades</option>
-                                <option value="transporte" ${transaction.category === 'transporte' ? 'selected' : ''}>Transporte</option>
-                                <option value="materiales" ${transaction.category === 'materiales' ? 'selected' : ''}>Materiales</option>
-                                <option value="eventos" ${transaction.category === 'eventos' ? 'selected' : ''}>Eventos</option>
-                                <option value="otros" ${transaction.category === 'otros' ? 'selected' : ''}>Otros</option>
-                            </select>
-                        </div>
-                        <div class="form-group">
-                            <label for="editExpenseAmount">Monto ($)</label>
-                            <input type="number" id="editExpenseAmount" value="${transaction.amount}" min="0" step="0.01" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="editExpenseAuthorized">Persona Autorizada</label>
-                            <input type="text" id="editExpenseAuthorized" value="${transaction.authorized}" required>
-                        </div>
-                        <div class="form-group">
-                            <label for="editExpenseReason">Motivo del Gasto</label>
-                            <textarea id="editExpenseReason" rows="3" required>${transaction.description}</textarea>
-                        </div>
-                        <input type="hidden" id="editTransactionId" value="${transaction.id}">
-                        <button type="submit" class="btn btn-primary">Guardar Cambios</button>
-                    </form>
-                `;
-            }
-            
-            showModal('Editar Transacción', formHtml);
-            
-            if (transaction.type === 'income') {
-                document.getElementById('editIncomeForm').addEventListener('submit', function(e) {
-                    e.preventDefault();
-                    
-                    const id = parseInt(document.getElementById('editTransactionId').value);
-                    const date = document.getElementById('editIncomeDate').value;
-                    const type = document.getElementById('editIncomeType').value;
-                    const amount = parseFloat(document.getElementById('editIncomeAmount').value);
-                    const description = document.getElementById('editIncomeDescription').value;
-                    const responsible = document.getElementById('editIncomeResponsible').value;
-                    
-                    const transactionIndex = transactions.findIndex(t => t.id === id);
-                    if (transactionIndex !== -1) {
-                        const transactionDate = new Date(date);
-                        transactions[transactionIndex] = {
-                            ...transactions[transactionIndex],
-                            date: date,
-                            amount: amount,
-                            description: description,
-                            category: type,
-                            responsible: responsible,
-                            month: transactionDate.getMonth() + 1,
-                            year: transactionDate.getFullYear(),
-                            updatedAt: new Date().toISOString(),
-                            updatedBy: currentUser
-                        };
-                        
-                        // GUARDAR EN FIREBASE
-                        saveTransactionToFirebase(transactions[transactionIndex]);
-                        
-                        closeModal();
-                        showSuccessMessage('Transacción actualizada y sincronizada');
-                    }
-                });
-            } else {
-                document.getElementById('editExpenseForm').addEventListener('submit', function(e) {
-                    e.preventDefault();
-                    
-                    const id = parseInt(document.getElementById('editTransactionId').value);
-                    const date = document.getElementById('editExpenseDate').value;
-                    const category = document.getElementById('editExpenseCategory').value;
-                    const amount = parseFloat(document.getElementById('editExpenseAmount').value);
-                    const reason = document.getElementById('editExpenseReason').value;
-                    const authorized = document.getElementById('editExpenseAuthorized').value;
-                    
-                    const transactionIndex = transactions.findIndex(t => t.id === id);
-                    if (transactionIndex !== -1) {
-                        const transactionDate = new Date(date);
-                        transactions[transactionIndex] = {
-                            ...transactions[transactionIndex],
-                            date: date,
-                            amount: amount,
-                            description: reason,
-                            category: category,
-                            authorized: authorized,
-                            month: transactionDate.getMonth() + 1,
-                            year: transactionDate.getFullYear(),
-                            updatedAt: new Date().toISOString(),
-                            updatedBy: currentUser
-                        };
-                        
-                        // GUARDAR EN FIREBASE
-                        saveTransactionToFirebase(transactions[transactionIndex]);
-                        
-                        closeModal();
-                        showSuccessMessage('Transacción actualizada y sincronizada');
-                    }
-                });
-            }
-        }
-
-        // Actualizar gráficos
-        function updateCharts() {
-            updateExpenseChart();
-            updateBalanceChart();
-        }
-
-        // Actualizar gráfico de distribución de gastos
-        function updateExpenseChart() {
-            const ctx = document.getElementById('expenseChart').getContext('2d');
-            
-            const expensesByCategory = {};
-            transactions
-                .filter(t => t.type === 'expense')
-                .forEach(transaction => {
-                    const category = getCategoryText(transaction.category);
-                    if (!expensesByCategory[category]) {
-                        expensesByCategory[category] = 0;
-                    }
-                    expensesByCategory[category] += transaction.amount;
-                });
-            
-            const categories = Object.keys(expensesByCategory);
-            const amounts = Object.values(expensesByCategory);
-            
-            if (categories.length === 0) {
-                const canvas = document.getElementById('expenseChart');
-                const ctx = canvas.getContext('2d');
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.fillStyle = '#666';
-                ctx.font = '16px Arial';
-                ctx.textAlign = 'center';
-                ctx.fillText('No hay datos de gastos', canvas.width/2, canvas.height/2);
-                return;
-            }
-            
-            const backgroundColors = [
-                '#FF6384', '#36A2EB', '#FFCE56', '#4BC0C0', 
-                '#9966FF', '#FF9F40', '#8AC926', '#1982C4',
-                '#6A4C93', '#F15BB5'
-            ];
-            
-            if (window.expenseChartInstance) {
-                window.expenseChartInstance.destroy();
-            }
-            
-            window.expenseChartInstance = new Chart(ctx, {
-                type: 'pie',
-                data: {
-                    labels: categories,
-                    datasets: [{
-                        data: amounts,
-                        backgroundColor: backgroundColors.slice(0, categories.length),
-                        borderWidth: 1
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        legend: {
-                            position: 'bottom'
-                        },
-                        title: {
-                            display: true,
-                            text: 'Distribución de Gastos'
-                        }
-                    }
-                }
-            });
-        }
-
-        // CORRECCIÓN 5: Actualizar gráfico de balance mensual (EXCLUIR OFRENDAS DE INGRESOS)
-        function updateBalanceChart() {
-            const ctx = document.getElementById('balanceChart').getContext('2d');
-            
-            const currentDate = new Date();
-            const months = [];
-            const incomeData = [];
-            const expenseData = [];
-            const balanceData = [];
-            
-            for (let i = 5; i >= 0; i--) {
-                const date = new Date(currentDate.getFullYear(), currentDate.getMonth() - i, 1);
-                const month = date.getMonth() + 1;
-                const year = date.getFullYear();
-                
-                const monthName = date.toLocaleDateString('es-ES', { month: 'short' });
-                months.push(`${monthName} ${year}`);
-                
-                // CORRECCIÓN: Excluir ofrendas de los ingresos
-                const monthIncome = transactions
-                    .filter(t => t.type === 'income' && t.category !== 'ofrenda' && t.month === month && t.year === year)
-                    .reduce((sum, t) => sum + t.amount, 0);
-                    
-                const monthExpense = transactions
-                    .filter(t => t.type === 'expense' && t.month === month && t.year === year)
-                    .reduce((sum, t) => sum + t.amount, 0);
-                
-                incomeData.push(monthIncome);
-                expenseData.push(monthExpense);
-                balanceData.push(monthIncome - monthExpense);
-            }
-            
-            if (incomeData.every(v => v === 0) && expenseData.every(v => v === 0)) {
-                const canvas = document.getElementById('balanceChart');
-                const ctx = canvas.getContext('2d');
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-                ctx.fillStyle = '#666';
-                ctx.font = '16px Arial';
-                ctx.textAlign = 'center';
-                ctx.fillText('No hay datos para mostrar', canvas.width/2, canvas.height/2);
-                return;
-            }
-            
-            if (window.balanceChartInstance) {
-                window.balanceChartInstance.destroy();
-            }
-            
-            window.balanceChartInstance = new Chart(ctx, {
-                type: 'line',
-                data: {
-                    labels: months,
-                    datasets: [
-                        {
-                            label: 'Ingresos (sin ofrendas)',
-                            data: incomeData,
-                            borderColor: '#4CAF50',
-                            backgroundColor: 'rgba(76, 175, 80, 0.1)',
-                            fill: true,
-                            tension: 0.3
-                        },
-                        {
-                            label: 'Egresos',
-                            data: expenseData,
-                            borderColor: '#F44336',
-                            backgroundColor: 'rgba(244, 67, 54, 0.1)',
-                            fill: true,
-                            tension: 0.3
-                        },
-                        {
-                            label: 'Balance',
-                            data: balanceData,
-                            borderColor: '#2196F3',
-                            backgroundColor: 'rgba(33, 150, 243, 0.1)',
-                            fill: true,
-                            tension: 0.3,
-                            borderDash: [5, 5]
-                        }
-                    ]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    plugins: {
-                        title: {
-                            display: true,
-                            text: 'Evolución Mensual (Ingresos excluyen ofrendas)'
-                        }
-                    },
-                    scales: {
-                        y: {
-                            beginAtZero: true,
-                            ticks: {
-                                callback: function(value) {
-                                    return '$' + value;
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-        }
-
-        // Actualizar alertas
-        function updateAlerts() {
-            const container = document.getElementById('alertsContainer');
-            
-            // Solo mostrar alertas si hay datos
-            if (transactions.length === 0) {
-                container.innerHTML = '<div class="alert info"><div class="alert-icon"><i class="fas fa-info-circle"></i></div><div>No hay transacciones registradas. Comienza registrando ingresos y egresos.</div></div>';
-                return;
-            }
-            
-            // CORRECCIÓN: Calcular balance excluyendo ofrendas
-            const totalIncome = transactions
-                .filter(t => t.type === 'income' && t.category !== 'ofrenda')
-                .reduce((sum, t) => sum + t.amount, 0);
-                
-            const totalExpense = transactions
-                .filter(t => t.type === 'expense')
-                .reduce((sum, t) => sum + t.amount, 0);
-                
-            const currentBalance = totalIncome - totalExpense;
-            
-            const alerts = [];
-            
-            if (currentBalance < 100) {
-                alerts.push({
-                    type: 'warning',
-                    icon: 'fas fa-exclamation-triangle',
-                    message: '¡Atención! El saldo del fondo es bajo. Considera recaudar más fondos.'
-                });
-            }
-            
-            const currentMonth = new Date().getMonth() + 1;
-            const currentYear = new Date().getFullYear();
-            const hasTransactionsThisMonth = transactions.some(t => 
-                t.month === currentMonth && t.year === currentYear
-            );
-            
-            if (!hasTransactionsThisMonth && transactions.length > 0) {
-                alerts.push({
-                    type: 'info',
-                    icon: 'fas fa-info-circle',
-                    message: 'No hay transacciones registradas este mes. Recuerda registrar todas las ofrendas y gastos.'
-                });
-            }
-            
-            const hasOfferingsThisMonth = transactions.some(t => 
-                t.category === 'ofrenda' && 
-                t.month === currentMonth && t.year === currentYear
-            );
-            
-            if (!hasOfferingsThisMonth && transactions.length > 0) {
-                alerts.push({
-                    type: 'info',
-                    icon: 'fas fa-church',
-                    message: 'No hay ofrendas registradas este mes. Recuerda registrar todas las ofrendas.'
-                });
-            }
-            
-            container.innerHTML = '';
-            
-            alerts.forEach(alert => {
-                const alertElement = document.createElement('div');
-                alertElement.className = `alert ${alert.type}`;
-                alertElement.innerHTML = `
-                    <div class="alert-icon">
-                        <i class="${alert.icon}"></i>
-                    </div>
-                    <div>${alert.message}</div>
-                `;
-                container.appendChild(alertElement);
-            });
-            
-            if (alerts.length === 0 && transactions.length > 0) {
-                container.innerHTML = '<div class="alert success"><div class="alert-icon"><i class="fas fa-check-circle"></i></div><div>Todo está en orden. El fondo se está administrando correctamente.</div></div>';
-            }
-        }
-
-        // Cargar filtros de meses
-        function loadMonthFilters() {
-            const select = document.getElementById('filterMonth');
-            
-            const currentSelection = select.value;
-            
-            while (select.options.length > 1) {
-                select.remove(1);
-            }
-            
-            const monthsSet = new Set();
-            transactions.forEach(t => {
-                if (t.month && t.year) {
-                    const date = new Date(t.year, t.month - 1, 1);
-                    const monthName = date.toLocaleDateString('es-ES', { month: 'long', year: 'numeric' });
-                    monthsSet.add({
-                        value: `${t.month}-${t.year}`,
-                        text: monthName,
-                        month: t.month,
-                        year: t.year
-                    });
-                }
-            });
-            
-            const monthsArray = Array.from(monthsSet);
-            monthsArray.sort((a, b) => {
-                if (b.year !== a.year) return b.year - a.year;
-                return b.month - a.month;
-            });
-            
-            monthsArray.forEach(month => {
-                const option = document.createElement('option');
-                option.value = month.value;
-                option.textContent = month.text;
-                select.appendChild(option);
-            });
-            
-            if (currentSelection && currentSelection !== 'all') {
-                select.value = currentSelection;
-            }
-        }
-
-        function printReport() {
-            const reportContent = document.getElementById('reportDetails').innerHTML;
-            const reportTitle = document.getElementById('reportTitle').textContent;
-            
-            const printWindow = window.open('', '_blank');
-            printWindow.document.write(`
-                <html>
-                <head>
-                    <title>${reportTitle}</title>
-                    <style>
-                        body { font-family: Arial, sans-serif; padding: 20px; }
-                        h1 { color: #2E7D32; }
-                        table { width: 100%; border-collapse: collapse; margin: 20px 0; }
-                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
-                        th { background-color: #f2f2f2; }
-                        .positive { color: green; }
-                        .negative { color: red; }
-                    </style>
-                </head>
-                <body>
-                    <h1>${reportTitle}</h1>
-                    <p><strong>Fecha:</strong> ${new Date().toLocaleDateString('es-ES')}</p>
-                    <hr>
-                    ${reportContent}
-                </body>
-                </html>
-            `);
-            printWindow.document.close();
-            printWindow.print();
-        }
-
-        function exportToExcel() {
-            alert('Para exportar a Excel: 1) Imprime el reporte, 2) Selecciona "Guardar como PDF", 3) Convierte el PDF a Excel usando herramientas en línea.');
-        }
-
-        function startNewMonth() {
-            if (confirm('¿Estás seguro de que deseas iniciar un nuevo mes? Esto no eliminará los datos, solo te permitirá organizar mejor las transacciones.')) {
-                showSuccessMessage('Listo para registrar las transacciones del nuevo mes. ¡Recuerda registrar todas las ofrendas!');
-            }
-        }
-
-        function showModal(title, content) {
-            const overlay = document.createElement('div');
-            overlay.style.cssText = `
-                position: fixed;
-                top: 0;
-                left: 0;
-                right: 0;
-                bottom: 0;
-                background-color: rgba(0,0,0,0.5);
-                display: flex;
-                justify-content: center;
-                align-items: center;
-                z-index: 1000;
-            `;
-            
-            const modal = document.createElement('div');
-            modal.style.cssText = `
-                background-color: white;
-                border-radius: 10px;
-                max-width: 90%;
-                max-height: 90%;
-                overflow-y: auto;
-                box-shadow: 0 5px 20px rgba(0,0,0,0.3);
-            `;
-            
-            modal.innerHTML = `
-                <div style="padding: 20px; border-bottom: 1px solid var(--border-color);">
-                    <h2 style="color: var(--primary-color); margin: 0;">${title}</h2>
-                </div>
-                <div>${content}</div>
-                <div style="padding: 20px; text-align: right; border-top: 1px solid var(--border-color);">
-                    <button id="closeModalBtn" class="btn btn-primary">Cerrar</button>
-                </div>
-            `;
-            
-            overlay.appendChild(modal);
-            document.body.appendChild(overlay);
-            
-            document.getElementById('closeModalBtn').addEventListener('click', () => {
-                document.body.removeChild(overlay);
-            });
-            
-            overlay.addEventListener('click', (e) => {
-                if (e.target === overlay) {
-                    document.body.removeChild(overlay);
-                }
-            });
-        }
-
-        function closeModal() {
-            const overlay = document.querySelector('div[style*="position: fixed; top: 0; left: 0; right: 0; bottom: 0; background-color: rgba(0,0,0,0.5);"]');
-            if (overlay) {
-                document.body.removeChild(overlay);
-            }
-        }
-    </script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+    <script src="assets/js/firebase-config.js"></script>
+    <script src="assets/js/core.js"></script>
+    <script src="assets/js/finanzas.js"></script>
 </body>
 </html>

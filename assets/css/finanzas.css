@@ -1,0 +1,58 @@
+/* ==========================================================================
+   Contabilidad y finanzas
+   ========================================================================== */
+.type-switch { margin-bottom: 18px; width: 100%; }
+.type-switch button { flex: 1; justify-content: center; }
+.type-switch button.is-active[data-tab="income"] { color: var(--success); }
+.type-switch button.is-active[data-tab="expense"] { color: var(--danger); }
+
+.alerts-box { margin-bottom: 20px; }
+.alerts-box:empty { display: none; }
+
+.chart-container { position: relative; height: 290px; }
+.chart-container--wide { height: 320px; }
+.chart-empty { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: 14px; }
+
+#transactionsTable td { font-size: 13.5px; }
+#transactionsTable td:nth-child(3) { min-width: 200px; }
+.tx-type { display: flex; flex-direction: column; gap: 3px; align-items: flex-start; }
+
+.inline-field { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--text-2); }
+.inline-field .select { height: 36px; width: auto; padding: 0 10px; }
+
+.report-options { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
+.report-card {
+    text-align: left; border: 1px solid var(--border); background: var(--surface-2); border-radius: var(--radius); padding: 18px;
+    cursor: pointer; transition: all .2s; color: var(--text); font: inherit;
+}
+.report-card i { font-size: 22px; color: var(--brand-600); margin-bottom: 10px; display: block; }
+.report-card h3 { font-size: 15px; }
+.report-card p { font-size: 13px; color: var(--muted); margin-top: 2px; }
+.report-card:hover, .report-card.is-active { border-color: var(--brand-500); background: var(--brand-50); transform: translateY(-2px); box-shadow: var(--shadow); }
+.report-card.is-active i { color: var(--accent-500); }
+#reportContent { margin-top: 22px; border-top: 1px solid var(--border); padding-top: 18px; }
+.report-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.report-head h3 { font-size: 18px; }
+.report-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 16px; }
+.report-kpis div { border: 1px solid var(--border); border-radius: 12px; padding: 12px; background: var(--surface-2); }
+.report-kpis small { display: block; color: var(--muted); font-size: 12px; }
+.report-kpis b { font-family: var(--font-display); font-size: 18px; }
+
+.help-card h4 { font-size: 14px; color: var(--brand-700); margin-bottom: 8px; display: flex; gap: 8px; align-items: center; }
+[data-theme="dark"] .help-card h4 { color: var(--brand-400); }
+.help-card ol, .help-card ul { margin: 0; padding-left: 20px; color: var(--text-2); font-size: 14px; }
+.help-card li { margin-bottom: 4px; }
+.help-card p { color: var(--text-2); font-size: 14px; }
+
+.close-summary { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 6px 0 14px; }
+.close-summary div { border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; background: var(--surface-2); }
+.close-summary small { display: block; color: var(--muted); font-size: 12px; }
+.close-summary b { font-size: 17px; font-family: var(--font-display); }
+
+@media (max-width: 1000px) {
+    .report-options, .report-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+    .report-options { grid-template-columns: minmax(0, 1fr); }
+    .chart-container { height: 250px; }
+}
