@@ -8,8 +8,9 @@
    - La fecha máxima usaba UTC (después de las 7 p. m. permitía "mañana").
    - El ícono del mes con más cumpleaños no existía (fa-calendar-star).
    - Los nombres se mostraban sin escapar (podían romper la página).
-   - Cada año guarda su lista: al pasar a 2027 empieza limpio y se puede
-     importar la lista del año anterior con un clic.
+   - La lista de cumpleaños es COMPARTIDA entre todos los años: se registra
+     una sola vez y aparece en 2026, 2027, 2028… (solo cambia la edad que
+     cumple cada uno según el año seleccionado).
    ========================================================================== */
 (function () {
     'use strict';
@@ -21,9 +22,9 @@
     const YEAR = App.year();
     const TODAY = App.parseDate(App.today());
 
-    let todos = [];       // todos los registros (todos los años)
-    let personas = [];    // registros válidos del año seleccionado
-    let incompletos = []; // registros del año con datos inválidos
+    let todos = [];       // todos los registros
+    let personas = [];    // registros válidos (compartidos por todos los años)
+    let incompletos = []; // registros con datos inválidos
 
     const $ = function (id) { return document.getElementById(id); };
     const nombreInput = $('nombre');
@@ -74,12 +75,12 @@
         if (!nombre) { App.toast('Ingresa el nombre completo', 'warning'); nombreInput.focus(); return; }
         const err = validarFecha(fecha);
         if (err) { App.toast(err, 'warning'); fechaInput.focus(); return; }
-        if (duplicado(nombre, fecha)) { App.toast('Esa persona ya está registrada este año', 'warning'); return; }
+        if (duplicado(nombre, fecha)) { App.toast('Esa persona ya está registrada', 'warning'); return; }
 
         const btn = $('btnGuardar');
         btn.disabled = true;
         const ref = REF.push();
-        ref.set({ id: ref.key, nombre: nombre, fecha: fecha, anio: YEAR, creado: new Date().toISOString() })
+        ref.set({ id: ref.key, nombre: nombre, fecha: fecha, creado: new Date().toISOString() })
             .then(function () {
                 App.toast(nombre + ' fue agregado(a)', 'success');
                 nombreInput.value = '';
@@ -113,7 +114,7 @@
                         if (err) { App.toast(err, 'warning'); return; }
                         if (duplicado(nombre, fecha, p.id)) { App.toast('Ya existe otra persona con ese nombre y fecha', 'warning'); return; }
                         btn.disabled = true;
-                        REF.child(p._key).update({ id: p._key, nombre: nombre, fecha: fecha, anio: App.recordYear(p) })
+                        REF.child(p._key).update({ id: p._key, nombre: nombre, fecha: fecha })
                             .then(function () { App.toast('Persona actualizada', 'success'); close(); })
                             .catch(function (er) { App.toast('Error al actualizar: ' + er.message, 'error'); btn.disabled = false; });
                     }
@@ -126,7 +127,7 @@
     function eliminar(id) {
         const p = todos.find(function (x) { return String(x.id) === String(id); });
         if (!p) return;
-        App.confirm({ title: 'Eliminar persona', message: '¿Seguro que deseas eliminar a ' + (p.nombre || 'esta persona') + ' de la lista de ' + YEAR + '?', confirmText: 'Eliminar', danger: true })
+        App.confirm({ title: 'Eliminar persona', message: '¿Seguro que deseas eliminar a ' + (p.nombre || 'esta persona') + ' de la lista de cumpleaños? Se quitará de todos los años.', confirmText: 'Eliminar', danger: true })
             .then(function (ok) {
                 if (!ok) return;
                 REF.child(p._key).remove()
@@ -134,36 +135,6 @@
                     .catch(function (er) { App.toast('Error al eliminar: ' + er.message, 'error'); });
             });
     }
-
-    /* ---------- Importar del año anterior ---------- */
-    function anteriores() {
-        const prev = YEAR - 1;
-        const actuales = new Set(personas.concat(incompletos).map(function (p) { return App.normalize(p.nombre).trim() + '|' + p.fecha; }));
-        return todos.filter(function (p) {
-            return App.recordYear(p) === prev && p.nombre && App.isISODate(p.fecha) &&
-                !actuales.has(App.normalize(p.nombre).trim() + '|' + p.fecha);
-        });
-    }
-
-    $('btnImportar').addEventListener('click', function () {
-        const lista = anteriores();
-        if (!lista.length) { App.toast('No hay personas nuevas para importar', 'info'); return; }
-        App.confirm({
-            title: 'Importar del año ' + (YEAR - 1),
-            message: 'Se copiarán ' + lista.length + ' persona(s) de ' + (YEAR - 1) + ' a la lista de ' + YEAR + '. La lista de ' + (YEAR - 1) + ' no se modifica.',
-            confirmText: 'Importar'
-        }).then(function (ok) {
-            if (!ok) return;
-            const updates = {};
-            lista.forEach(function (p) {
-                const key = REF.push().key;
-                updates[key] = { id: key, nombre: p.nombre, fecha: p.fecha, anio: YEAR, creado: new Date().toISOString() };
-            });
-            REF.update(updates)
-                .then(function () { App.toast(lista.length + ' persona(s) importadas', 'success'); })
-                .catch(function (er) { App.toast('Error al importar: ' + er.message, 'error'); });
-        });
-    });
 
     /* ---------- Exportar ---------- */
     $('btnExportar').addEventListener('click', function () {
@@ -209,8 +180,8 @@
         const cont = $('mesesContainer');
 
         if (!personas.length) {
-            cont.innerHTML = '<div class="empty" style="grid-column:1/-1"><i class="fas fa-cake-candles"></i><h3>¡Comienza a registrar cumpleaños de ' + YEAR + '!</h3>' +
-                '<p>Agrega la primera persona con el formulario' + (anteriores().length ? ' o importa la lista del año ' + (YEAR - 1) + '.' : '.') + '</p></div>';
+            cont.innerHTML = '<div class="empty" style="grid-column:1/-1"><i class="fas fa-cake-candles"></i><h3>¡Comienza a registrar cumpleaños!</h3>' +
+                '<p>Agrega la primera persona con el formulario.</p></div>';
             return;
         }
 
@@ -286,10 +257,6 @@
         } else {
             $('mesMasCelebraciones').textContent = '-';
         }
-        const imp = anteriores().length;
-        const btnImp = $('btnImportar');
-        btnImp.hidden = !imp || YEAR <= App.BASE_YEAR;
-        btnImp.querySelector('span').textContent = 'Importar ' + imp + ' de ' + (YEAR - 1);
     }
 
     function renderTodo() {
@@ -313,9 +280,9 @@
     /* ---------- Tiempo real ---------- */
     REF.on('value', function (snap) {
         todos = App.snapToList(snap);
-        const delAnio = todos.filter(App.isCurrentYearRecord);
-        personas = delAnio.filter(function (p) { return p.nombre && App.isISODate(p.fecha); });
-        incompletos = delAnio.filter(function (p) { return !(p.nombre && App.isISODate(p.fecha)); });
+        // Lista compartida: no se filtra por año
+        personas = todos.filter(function (p) { return p.nombre && App.isISODate(p.fecha); });
+        incompletos = todos.filter(function (p) { return !(p.nombre && App.isISODate(p.fecha)); });
         renderTodo();
     }, function (er) {
         $('mesesContainer').innerHTML = '<div class="alert alert--danger" style="grid-column:1/-1"><i class="fas fa-circle-xmark"></i> No se pudieron cargar los datos: ' + App.esc(er.message) + '</div>';

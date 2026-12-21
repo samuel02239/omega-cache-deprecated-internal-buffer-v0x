@@ -394,7 +394,7 @@
     try {
         App.db('cumpleanos').ref('cumpleanios').on('value', function (snap) {
             birthdays = {};
-            App.snapToList(snap).filter(function (p) { return App.isCurrentYearRecord(p) && App.isISODate(p.fecha) && p.nombre; })
+            App.snapToList(snap).filter(function (p) { return App.isISODate(p.fecha) && p.nombre; })
                 .forEach(function (p) { (birthdays[p.fecha.slice(5)] = birthdays[p.fecha.slice(5)] || []).push(p.nombre); });
             if (currentView !== 'list') renderCalendar();
         });

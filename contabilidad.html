@@ -57,9 +57,11 @@
                         <div class="form-section">
                             <div class="form-section__title"><span class="step">1</span> Datos personales</div>
                             <div class="form-grid">
-                                <div class="field span-2">
+                                <div class="field span-2 lookup">
                                     <label for="fullName">Nombre completo <span class="req">*</span></label>
-                                    <input type="text" id="fullName" maxlength="100" autocomplete="off" placeholder="Nombres y apellidos">
+                                    <div class="input-icon"><i class="fas fa-magnifying-glass"></i><input type="text" id="fullName" maxlength="100" autocomplete="off" placeholder="Escribe el nombre: busca entre los inscritos de años anteriores" role="combobox" aria-autocomplete="list" aria-controls="lookupList" aria-expanded="false"></div>
+                                    <ul class="lookup__list" id="lookupList" role="listbox" hidden></ul>
+                                    <div class="lookup__hint" id="prefillHint" hidden></div>
                                 </div>
                                 <div class="field">
                                     <label for="phone">Teléfono <span class="req">*</span></label>

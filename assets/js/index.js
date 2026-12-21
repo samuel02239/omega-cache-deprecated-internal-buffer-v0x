@@ -77,7 +77,7 @@
     /* ---------- Cumpleaños ---------- */
     try {
         App.db('cumpleanos').ref('cumpleanios').on('value', function (snap) {
-            const list = App.snapToList(snap).filter(function (p) { return App.isCurrentYearRecord(p) && App.isISODate(p.fecha) && p.nombre; });
+            const list = App.snapToList(snap).filter(function (p) { return App.isISODate(p.fecha) && p.nombre; });
             const base = App.parseDate(fromDate || (YEAR + '-01-01'));
             const items = list.map(function (p) {
                 const nac = App.parseDate(p.fecha);

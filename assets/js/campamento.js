@@ -12,6 +12,8 @@
    - Se mostraba "guardado" aunque Firebase rechazara la escritura.
    - Los datos se insertaban sin escapar en la tabla.
    - Cada año tiene sus propios inscritos (corte de año).
+   - Al escribir el nombre busca entre los inscritos de años anteriores
+     y llena sus datos personales para inscribir más rápido.
    ========================================================================== */
 (function () {
     'use strict';
@@ -22,12 +24,19 @@
     const REF = db.ref('payments');
     const YEAR = App.year();
 
-    let payments = [];
+    let payments = [];      // inscritos del año seleccionado
+    let allPayments = [];   // inscritos de todos los años (para la búsqueda)
     let editing = null;
     let loaded = false;
 
     const $ = function (id) { return document.getElementById(id); };
     const val = function (id) { return ($(id).value || '').trim(); };
+
+    // Estado de la búsqueda de inscritos anteriores
+    const lookupList = $('lookupList');
+    let lookupItems = [];
+    let lookupActive = -1;
+    let lookupTimer = null;
 
     /* ------------------------------------------------------------------
        PESTAÑAS
@@ -103,6 +112,8 @@
     function clearForm() {
         $('paymentForm').reset();
         editing = null;
+        closeLookup();
+        $('prefillHint').hidden = true;
         clearInvalid();
         $('editBanner').hidden = true;
         $('formTitle').textContent = 'Nueva inscripción';
@@ -270,6 +281,223 @@
         window.scrollTo({ top: 0, behavior: 'smooth' });
         setTimeout(function () { $('fullName').focus(); }, 300);
     }
+
+    /* ------------------------------------------------------------------
+       BÚSQUEDA DE INSCRITOS DE AÑOS ANTERIORES
+       Al escribir el nombre se buscan personas que ya fueron a otros
+       campamentos; al elegir una se llenan sus datos personales (no los
+       del pago). También avisa si la persona ya está inscrita este año.
+       ------------------------------------------------------------------ */
+    function personKey(p) {
+        const doc = String(p.idNumber || '').replace(/\D/g, '');
+        return doc ? 'd:' + doc : 'n:' + App.normalize(p.fullName).replace(/\s+/g, ' ').trim();
+    }
+    function regTime(p) { return Date.parse(p.lastModified || p.registeredAt || '') || 0; }
+
+    // Personas de otros años, una sola vez cada una (la inscripción más reciente)
+    function previousPeople() {
+        const actuales = new Set(payments.map(personKey));
+        const seen = {};
+        allPayments
+            .filter(function (p) { return App.recordYear(p) !== YEAR && p.fullName; })
+            .sort(function (a, b) { return (App.recordYear(b) - App.recordYear(a)) || (regTime(b) - regTime(a)); })
+            .forEach(function (p) {
+                const k = personKey(p);
+                if (!seen[k] && !actuales.has(k)) seen[k] = p;
+            });
+        return Object.keys(seen).map(function (k) { return seen[k]; });
+    }
+
+    function matchScore(p, tokens, digits) {
+        const name = App.normalize(p.fullName);
+        if (tokens.length && tokens.every(function (t) { return name.indexOf(t) !== -1; })) {
+            return (name.indexOf(tokens[0]) === 0 ? 3 : 2) + (name.split(' ').some(function (w) { return w.indexOf(tokens[tokens.length - 1]) === 0; }) ? 1 : 0);
+        }
+        if (digits.length >= 4 && String(p.idNumber || '').replace(/\D/g, '').indexOf(digits) !== -1) return 2;
+        return 0;
+    }
+
+    function highlight(text, tokens) {
+        let html = App.esc(text);
+        tokens.forEach(function (t) {
+            if (!t) return;
+            // Coincidencia sin tildes: se busca sobre el texto normalizado
+            const norm = App.normalize(text);
+            const idx = norm.indexOf(t);
+            if (idx === -1) return;
+            const orig = text.substr(idx, t.length);
+            html = html.replace(App.esc(orig), '<mark>' + App.esc(orig) + '</mark>');
+        });
+        return html;
+    }
+
+    function ageFrom(iso) {
+        if (!App.isISODate(iso)) return null;
+        const b = App.parseDate(iso), t = App.parseDate(App.today());
+        let a = t.getFullYear() - b.getFullYear();
+        if (t.getMonth() < b.getMonth() || (t.getMonth() === b.getMonth() && t.getDate() < b.getDate())) a--;
+        return a;
+    }
+
+    function closeLookup() {
+        lookupList.hidden = true;
+        lookupList.innerHTML = '';
+        lookupItems = [];
+        lookupActive = -1;
+        $('fullName').setAttribute('aria-expanded', 'false');
+    }
+
+    function renderLookup() {
+        const q = val('fullName');
+        const tokens = App.normalize(q).split(/\s+/).filter(Boolean);
+        const digits = q.replace(/\D/g, '');
+        if (editing || q.replace(/\s/g, '').length < 2) { closeLookup(); return; }
+
+        const actuales = payments
+            .map(function (p) { return { p: p, s: matchScore(p, tokens, digits), current: true }; })
+            .filter(function (x) { return x.s > 0; });
+        const previos = previousPeople()
+            .map(function (p) { return { p: p, s: matchScore(p, tokens, digits), current: false }; })
+            .filter(function (x) { return x.s > 0; });
+        const byScore = function (a, b) { return (b.s - a.s) || a.p.fullName.localeCompare(b.p.fullName, 'es'); };
+        lookupItems = previos.sort(byScore).slice(0, 8).concat(actuales.sort(byScore).slice(0, 3));
+        lookupActive = -1;
+
+        if (!lookupItems.length) {
+            // Solo se informa cuando hay a quién buscar
+            if (previousPeople().length) {
+                lookupList.innerHTML = '<li class="lookup__empty"><i class="fas fa-user-plus"></i> No se encontró en años anteriores: es una persona nueva.</li>';
+                lookupList.hidden = false;
+            } else closeLookup();
+            return;
+        }
+
+        let html = '';
+        lookupItems.forEach(function (it, i) {
+            if (i === 0 && !it.current) html += '<li class="lookup__head">Fueron a campamentos anteriores · elige para llenar sus datos</li>';
+            if (it.current && (i === 0 || !lookupItems[i - 1].current)) html += '<li class="lookup__head">Ya inscritos en ' + YEAR + '</li>';
+            const p = it.p;
+            const doc = p.idNumber ? 'Doc. ' + App.esc(p.idNumber) : 'Sin documento';
+            const extra = [doc, p.location ? App.esc(p.location) : '', p.phone ? App.esc(p.phone) : ''].filter(Boolean).join(' · ');
+            const badge = it.current
+                ? '<span class="badge badge--orange">Ya inscrito</span>'
+                : '<span class="badge badge--blue">' + App.recordYear(p) + '</span>';
+            html += '<li class="lookup__item" role="option" data-i="' + i + '">' +
+                '<div class="avatar">' + App.esc(p.fullName.charAt(0).toUpperCase()) + '</div>' +
+                '<div class="who"><strong>' + highlight(p.fullName, tokens) + '</strong><span>' + extra + '</span></div>' + badge + '</li>';
+        });
+        lookupList.innerHTML = html;
+        lookupList.hidden = false;
+        $('fullName').setAttribute('aria-expanded', 'true');
+    }
+
+    function setActive(i) {
+        const items = lookupList.querySelectorAll('.lookup__item');
+        if (!items.length) return;
+        lookupActive = (i + items.length) % items.length;
+        items.forEach(function (el, j) { el.classList.toggle('is-active', j === lookupActive); });
+        items[lookupActive].scrollIntoView({ block: 'nearest' });
+    }
+
+    function pickLookup(i) {
+        const it = lookupItems[i];
+        if (!it) return;
+        closeLookup();
+        if (it.current) {
+            App.toast(it.p.fullName + ' ya está inscrito(a) en ' + YEAR + '. Se abrió su inscripción para editarla.', 'info', 5000);
+            editPayment(it.p.id);
+            return;
+        }
+        prefillFrom(it.p);
+    }
+
+    function prefillFrom(p) {
+        const keepTotal = $('totalAmount').value;
+        $('fullName').value = p.fullName || '';
+        $('phone').value = p.phone || '';
+        $('gender').value = p.gender || '';
+        $('eps').value = p.eps || '';
+
+        const wasMinor = p.isMinor === 'yes';
+        const birth = wasMinor ? p.minorBirthDate : p.birthDate;
+        const age = ageFrom(birth);
+        const nowAdult = wasMinor && age !== null && age >= 18;
+        const aviso = [];
+
+        if (wasMinor && !nowAdult) {
+            $('isMinor').value = 'yes';
+            toggleMinorFields(true);
+            $('minorDocType').value = p.minorDocType || '';
+            $('minorDocNumber').value = p.idNumber || '';
+            $('minorBirthDate').value = p.minorBirthDate || '';
+            $('minorExpeditionDate').value = p.minorExpeditionDate || '';
+            $('guardianName').value = p.guardianName || '';
+            $('guardianId').value = p.guardianId || '';
+            $('guardianPhone').value = p.guardianPhone || '';
+            $('guardianRelationship').value = p.guardianRelationship || '';
+            $('guardianExpeditionDate').value = p.guardianExpeditionDate || '';
+        } else {
+            $('isMinor').value = 'no';
+            toggleMinorFields(true);
+            $('birthDate').value = birth || '';
+            if (nowAdult) {
+                // Cumplió 18: debe registrar su cédula nueva
+                $('idNumber').value = '';
+                $('expeditionDate').value = '';
+                aviso.push('ya cumplió 18 años: ingresa su <b>cédula</b> y fecha de expedición');
+            } else {
+                $('idNumber').value = p.idNumber || '';
+                $('expeditionDate').value = p.expeditionDate || '';
+            }
+        }
+
+        const opt = Array.from($('location').options).some(function (o) { return o.value === p.location && o.value !== 'otro'; });
+        $('location').value = opt ? p.location : (p.location ? 'otro' : '');
+        $('otherLocationGroup').hidden = opt || !p.location;
+        $('otherLocation').value = opt ? '' : (p.location || '');
+
+        // El pago es nuevo: no se copia nada del pago anterior
+        $('amount').value = '';
+        $('totalAmount').value = keepTotal || defaultTotal();
+        clearInvalid();
+        updatePreview();
+
+        const hint = $('prefillHint');
+        hint.innerHTML = '<i class="fas fa-circle-check"></i><span>Datos cargados de su inscripción ' + App.recordYear(p) +
+            '. Revisa que estén actualizados' + (aviso.length ? '; ' + aviso.join('; ') : '') + ' y completa el pago.</span>' +
+            '<button type="button" id="undoPrefill">Deshacer</button>';
+        hint.hidden = false;
+        App.toast('Datos de ' + p.fullName + ' cargados', 'success');
+        const next = nowAdult ? $('idNumber') : $('phone');
+        setTimeout(function () { next.focus(); }, 50);
+    }
+
+    $('prefillHint').addEventListener('click', function (e) {
+        if (e.target.id !== 'undoPrefill') return;
+        clearForm();
+        $('fullName').focus();
+    });
+
+    $('fullName').addEventListener('input', function () {
+        clearTimeout(lookupTimer);
+        lookupTimer = setTimeout(renderLookup, 120);
+    });
+    $('fullName').addEventListener('focus', function () { if (val('fullName').length >= 2 && $('prefillHint').hidden) renderLookup(); });
+    $('fullName').addEventListener('blur', function () { setTimeout(closeLookup, 150); });
+    $('fullName').addEventListener('keydown', function (e) {
+        if (lookupList.hidden) return;
+        if (e.key === 'ArrowDown') { e.preventDefault(); setActive(lookupActive + 1); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); setActive(lookupActive - 1); }
+        else if (e.key === 'Enter') { e.preventDefault(); if (lookupActive >= 0) pickLookup(lookupActive); else closeLookup(); }
+        else if (e.key === 'Escape') { closeLookup(); }
+    });
+    // mousedown para elegir antes de que el campo pierda el foco
+    lookupList.addEventListener('mousedown', function (e) {
+        const li = e.target.closest('.lookup__item');
+        if (!li) return;
+        e.preventDefault();
+        pickLookup(parseInt(li.getAttribute('data-i'), 10));
+    });
 
     function deletePayment(id) {
         const p = payments.find(function (x) { return String(x.id) === String(id); });
@@ -587,7 +815,8 @@
        ------------------------------------------------------------------ */
     $('inscritosTable').innerHTML = '<tr><td colspan="19"><div class="loading"><span class="spinner"></span> Cargando inscritos…</div></td></tr>';
     REF.on('value', function (snap) {
-        payments = App.snapToList(snap).filter(App.isCurrentYearRecord);
+        allPayments = App.snapToList(snap);
+        payments = allPayments.filter(App.isCurrentYearRecord);
         if (!loaded) { loaded = true; if (!editing) $('totalAmount').value = defaultTotal(); updatePreview(); }
         if (editing) {
             const fresh = payments.find(function (p) { return p._key === editing._key; });
